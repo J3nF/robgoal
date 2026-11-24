@@ -375,3 +375,12 @@ The launch ended at about 20:12 UTC with exit status 1.
 MLflow raised "database is locked" in 7 of the 55 jobs (the first at 17:30), and the launcher then continued those jobs without MLflow, so the `.h5` files are the record for them.
 All 55 `.h5` files exist and each holds 100 epochs of per-class accuracy (20 stages × 5 epochs).
 Because of the non-zero exit, the chain script did not plot; the figures in `results/plots/exhaustive/*_mixed*` were made by hand with `src/plot_incremental.py`.
+
+## Design note (hand-written, 2026-11-24): per-neuron activity rates
+
+The activity rate of a neuron is the mean of what it forwards to the next layer: the post-inhibition output for the ai2 layers (`y * (1 - weight * I)`), the plain activation for the FCNN control, over the samples of the phase.
+For the CNN control every channel at every spatial position is its own neuron (conv blocks after ReLU and pooling, flattened channel-major).
+Reason: the storage is small (a few thousand neurons per layer, per stage), so there is no need to average channels away, and per-position rates keep the Gini coefficients comparable in spirit to the per-unit rates of the FCNN-type models.
+The choice applies to every CNN run.
+Training rates are collected from the training forward passes of each stage; test rates come from one pass over the full test set at each stage end.
+Leaky-decay search driver: `scripts/run_all_launches.py` (all launches in order, with one lab-book entry per launch from the launcher).

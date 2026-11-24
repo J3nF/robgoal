@@ -138,9 +138,9 @@ Run launches from a clean checkout that no editing touches: the launcher re-chec
 ```python
 import plotting_utils as pu
 
-runs = pu.load_runs("results/<launch_id>")           # or a results root
+runs = pu.load_runs("results/<launch_id>")  # or a results root
 fcnn = pu.select_runs(runs, dataset="mnist", model_kind="fcnn")
-loss = pu.stack_arrays(fcnn, "train_loss")           # (seeds, epochs)
+loss = pu.stack_arrays(fcnn, "train_loss")  # (seeds, epochs)
 pu.plot_setup()
 pu.save_figure(pu.plot_epoch_curves(loss), "results/plots/loss.png")
 ```

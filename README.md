@@ -133,9 +133,7 @@ uv run python src/run_experiments.py --scan size --num-seeds 5 ...
   from run_experiments import LaunchEnv, LaunchRequest, run_launch
   from sweep import build_configs
 
-  request = LaunchRequest(
-      goal="why", method="how", code_changes="none", command="ad-hoc run_launch"
-  )
+  request = LaunchRequest(goal="why", method="how", code_changes="none", command="ad-hoc run_launch")
   run_launch(build_configs()[:1], request, "sweep", LaunchEnv())  # needs a clean tree
   ```
 
