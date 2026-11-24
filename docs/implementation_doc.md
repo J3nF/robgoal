@@ -543,3 +543,36 @@ modules, not implementation code.
   (with MLflow on) that the runs show up (`mlflow ui --backend-store-uri
   sqlite:///mlflow.db`) before committing to full-length runs. Same for `--scan size` and
   `--dataset fashion_mnist`, and for `--workers 2`.
+
+## Study figures (`src/plot_study.py`)
+
+Reads the run files of the main-comparison launches and `results/leakage_search.json`, writes
+PNG and PDF into a new directory (it refuses an existing one, so earlier figures are never
+overwritten), plus `correlations.json` and `completeness.txt` (every missing or short cell,
+expected 5 seeds in each of 2 protocols x 4 widths x 4 networks).
+
+Choices the task left open:
+
+- A run's width is the FCNN hidden width, or for the CNN the W whose `matched_channels(W)` equals
+  its channels.
+- "End of a run" activity is the test-phase record of the last stage. The Gini coefficients pool
+  the neurons of all recorded hidden layers of a run, then average over seeds. Gini needs
+  non-negative values and raises otherwise, so a negative activity cannot silently give a wrong
+  number.
+- Training-phase histograms use the run-wide per-neuron mean from `pool_moments` (this is its
+  first reader). Histograms show the fraction of neurons per bin, pooled over seeds, with a
+  shared y-axis and x-limits at each panel's data minimum and maximum.
+- The between-seed variance of final accuracy is the population variance (ddof=0), like the std
+  elsewhere.
+- Final inhibition is the last-stage test-phase inhibition mean averaged over the layers. The
+  ratio is ai2 final accuracy over the FCNN control's with the same width and seed. Correlations
+  (scipy Pearson and Spearman, NaN for fewer than 3 points or a constant variable) are reported
+  per width and pooled over widths, for both ai2 types together and each alone, because pooling
+  two networks can create a correlation that neither has.
+- The bisection order is not stored in `leakage_search.json`, so the plot rebuilds it from the
+  grid means with `best_neighbour_pair` and `keep_half`, and raises if a midpoint is missing.
+- `scipy` became a direct dependency (it was already installed through mlflow) for the p-values.
+
+Tests: `tests/test_plot_study.py` on synthetic run files (arrays written directly, no training):
+grouping, width inversion, completeness, Gini values and errors, correlation edge cases, ratio
+matching by seed, shared axes and limits, the search sequence, and `main` output.
