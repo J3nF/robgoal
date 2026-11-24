@@ -31,6 +31,16 @@ Class-incremental MNIST or FashionMNIST, cumulative (`data.py`):
 to `_build_stage(stage_idx, digits_seen, train_data, test_data)`; `None` (the
 sweep's default) uses `STAGE_DIGITS`, else the given split.
 
+### Single-class protocol
+
+`RunConfig.protocol` (`"cumulative"`, the default, or `"single_class"`; CLI `--protocol`) selects
+what a stage trains on. `restrict_to_new_classes(stages)` keeps each stage's `digits_seen` and
+test data but shrinks its training subset to the classes that stage introduces, so with one class
+per stage, stage k trains on class k alone, with no replay. Evaluation and the per-class accuracy
+bookkeeping are unchanged. `experiment_jobs.get_seed_stages` applies it after the seed's class
+order is drawn and before `train_fraction` subsampling. Run names get a `_single_class` suffix, and
+the protocol is stored in the run file's `meta["config"]` and in the lab-book entry.
+
 ## Core module: `autapse.py`
 
 One class, `AutapticLayer`, covering 2 ai2 variants × 2 activation schemes,
@@ -252,6 +262,28 @@ after the recorder's own. Nothing here imports mlflow. The record's mutating clo
 same documented exception to the mutation-avoidance rule as before: the callback-based training
 loop is the only place the values become available.
 
+## Per-neuron activity rates: `activity_recording.py`
+
+The activity rate of a neuron is the mean of what it forwards to the next layer, over the samples
+of a phase: the post-inhibition output (`y * (1 - weight * I)`) for the unrolled and leaky ai2
+layers, the plain activation for the FCNN control. `ActivityRecorder` registers forward hooks on
+the hidden layers (the output layer is not recorded) and keeps running per-neuron sums in float64.
+
+- FCNN-type models: one neuron per unit of each `hidden_layers.N`.
+- CNN control: the output of each conv block after ReLU and pooling (`conv1`, `conv2`); every
+  channel at every spatial position is its own neuron, flattened channel-major. The storage is
+  small (a few thousand neurons per layer), so channels are not averaged. The conv blocks share
+  one pool module, so the hook tells them apart by the pooled size (14 or 7).
+- Training phase: per stage, from the training forward passes themselves, so the weights change
+  while the moments are collected. Evaluation passes in eval mode are ignored.
+- Test phase: one pass over the full test set at each stage end, in test order with
+  `TEST_BATCH_SIZE`, leaky state cleared, CPU RNG forked so later shuffles are unchanged.
+
+Stored as `activity/{train_mean,train_var,test_mean,test_var}/{layer}` with dims
+`(stage, neuron)` (variance is ddof=0 over samples) plus `activity/train_count`. `pool_moments`
+combines stages into a run-wide mean and variance (law of total variance). Files written before
+this recording lack the datasets; `RunFile.has_array` tells readers whether they exist.
+
 ## Experiment runner: `run_experiments.py`, `experiment_jobs.py`
 
 `run_experiments.py` is the launcher (CLI, planning, dispatch, reporting); `experiment_jobs.py`
@@ -356,6 +388,20 @@ trace) are left out of aggregates and counted in the CSVs.
 per config and dataset, written as `scan_summary.csv` plus the two figures. It pools seeds
 across every launch passed to it. After the legacy import its numbers equal the pre-pipeline
 `scan_summary.csv` to float precision (max abs difference 1.1e-16).
+
+## Leakage search and launch driver: `leakage_search.py`, `scripts/run_all_launches.py`
+
+`leakage_search` holds the search rules: the decay grid `GRID` (0.99 stands in for 1, since
+`LeakyLayer` requires decay < 1), `best_neighbour_pair` (adjacent grid values with the highest
+summed mean accuracy) and `keep_half` (bisection: keep the half whose endpoints have the higher
+summed accuracy; the shared midpoint cancels, so this follows the better of the two ends, the
+lower half on ties). `scripts/run_all_launches.py` runs every launch through
+`run_experiments.py` (grid, five bisection steps, then the main comparison for both protocols at
+widths 2, 4, 8, 12) with the five seeds of the 17 Nov launches. It keeps progress in
+`results/pipeline_state.json`, so a rerun skips finished launches, stops on a failed launch, waits
+61 s between launches (same-minute launches on one commit are refused), and writes the search
+summary to `results/leakage_search.json`. Environment: `WORKERS` (default 12), `UV_EXTRA`
+(default `cpu`), `SKIP_DONE` (default 1).
 
 ## Files
 
