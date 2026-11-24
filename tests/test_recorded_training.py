@@ -132,7 +132,11 @@ def test_cnn_records_no_y_self_datasets() -> None:
     record, _ = _train(config, num_stages=2)
     arrays = build_arrays(record)
 
-    assert sorted(arrays) == ["accuracy", "train_loss"]
+    assert sorted(path for path in arrays if not path.startswith("activity/")) == [
+        "accuracy",
+        "train_loss",
+    ]
+    assert "activity/test_mean/conv2" in arrays
 
 
 def test_hooks_receive_every_epoch_and_stage_event() -> None:

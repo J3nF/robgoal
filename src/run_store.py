@@ -111,6 +111,7 @@ class LaunchSpec:
         initial_classes, classes_per_stage: The class split every run in the launch uses.
         workers: Parallel worker processes, `None` if not applicable.
         use_mlflow: Whether live MLflow tracking is on, `None` if not applicable.
+        protocol: Training protocol ("cumulative" or "single_class"), `None` if not applicable.
     """
 
     goal: str
@@ -125,6 +126,7 @@ class LaunchSpec:
     classes_per_stage: int | None = None
     workers: int | None = None
     use_mlflow: bool | None = None
+    protocol: str | None = None
 
     def validate(self) -> None:
         """Raises `ValueError` naming the flag if a required text field is missing or blank."""
@@ -281,6 +283,11 @@ class RunFile:
                 node.dtype,
                 _read_dims(node),
             )
+
+    def has_array(self, dataset: str) -> bool:
+        """Whether `dataset` exists; false for files written before that recording was added."""
+        with _open_h5(self.path) as f:
+            return dataset != META_DATASET and isinstance(f.get(dataset), h5py.Dataset)
 
     def dataset_paths(self) -> list[str]:
         """All array dataset paths in the file, excluding `meta_json`."""
@@ -462,6 +469,7 @@ def _format_lab_book_entry(
         ("Dataset", spec.dataset),
         ("Seeds", spec.seeds_mode),
         ("Initial classes / classes per stage", split),
+        ("Protocol", spec.protocol),
         ("Workers", spec.workers),
         ("MLflow", None if spec.use_mlflow is None else ("on" if spec.use_mlflow else "off")),
         ("Results", f"`results/{launch_id}/`"),

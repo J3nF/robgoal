@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from autapse import Activation_Scheme, AI2_Variant, LayerKind
-from data import DatasetName
+from data import DatasetName, TrainingProtocol
 
 ModelKind = Literal["cnn", "fcnn"]
 
@@ -53,6 +53,8 @@ class RunConfig:
             below 1 only for coarse runs.
         shuffle_class_order: Draw a random class order from the seed instead of 0, 1, 2, ...
         num_classes: Output width of the model; 20 for the mixed dataset.
+        protocol: "cumulative" trains every stage on all classes seen so far; "single_class"
+            trains it on the classes that stage introduces only, with no replay.
     """
 
     name: str
@@ -78,6 +80,7 @@ class RunConfig:
     train_fraction: float = 1.0
     shuffle_class_order: bool = False
     num_classes: int = 10
+    protocol: TrainingProtocol = "cumulative"
 
 
 @dataclass(frozen=True)

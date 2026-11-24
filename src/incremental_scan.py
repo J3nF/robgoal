@@ -20,12 +20,14 @@ from sweep import BASE_EPOCHS_PER_STAGE, SCHEMES, WEIGHT_SCAN_T, weight_label
 
 __all__ = [
     "DEFAULT_LEAKY_DECAYS",
+    "MODELS",
     "PILOT_WIDTHS",
     "build_incremental_configs",
     "build_width_pilot_configs",
     "matched_channels",
 ]
 
+MODELS = ("cnn", "fcnn", "unrolled", "leaky")
 PILOT_WIDTHS = (2, 4, 8, 16, 32, 64)
 DEFAULT_LEAKY_DECAYS = (0.9,)
 
@@ -66,28 +68,48 @@ def build_incremental_configs(
     width: int,
     decays: tuple[float, ...] = DEFAULT_LEAKY_DECAYS,
     epochs_per_stage: int = BASE_EPOCHS_PER_STAGE,
+    models: tuple[str, ...] = MODELS,
+    schemes: tuple[str, ...] = tuple(SCHEMES),
 ) -> list[RunConfig]:
     """The main scan at one width: controls, unrolled `ai2_gate`, and leaky layers.
 
     Per activation scheme: the FCNN control, the unrolled `ai2_gate` (`T=5`, weight 1) and one
     leaky layer per decay; plus the CNN control. So every run has its controls in its launch.
+
+    Args:
+        models: Which of "cnn", "fcnn" (control), "unrolled" and "leaky" to build; all by default.
+        schemes: Activation schemes of the FCNN-type models; both by default.
+
+    Raises:
+        ValueError: on an unknown model type or scheme.
     """
+    unknown = [m for m in models if m not in MODELS] + [s for s in schemes if s not in SCHEMES]
+    if unknown:
+        raise ValueError(f"Unknown models/schemes {unknown}; known: {MODELS}, {tuple(SCHEMES)}")
     hidden_sizes = (width,) * 4
-    configs = _build_controls("inc", width, epochs_per_stage, "incremental")
-    for scheme in SCHEMES:
-        configs.append(
-            RunConfig(
-                name=f"inc_ai2_gate_{scheme}_T{WEIGHT_SCAN_T}",
-                sweep_axis="incremental",
-                model_kind="fcnn",
-                epochs_per_stage=epochs_per_stage,
-                ai2_variant="ai2_gate",
-                activation_scheme=scheme,
-                T=WEIGHT_SCAN_T,
-                hidden_sizes=hidden_sizes,
-            )
+    configs = [
+        config
+        for config in _build_controls("inc", width, epochs_per_stage, "incremental")
+        if (config.model_kind == "cnn" and "cnn" in models)
+        or (
+            config.model_kind == "fcnn" and "fcnn" in models and config.activation_scheme in schemes
         )
-        for decay in decays:
+    ]
+    for scheme in (s for s in SCHEMES if s in schemes):
+        if "unrolled" in models:
+            configs.append(
+                RunConfig(
+                    name=f"inc_ai2_gate_{scheme}_T{WEIGHT_SCAN_T}",
+                    sweep_axis="incremental",
+                    model_kind="fcnn",
+                    epochs_per_stage=epochs_per_stage,
+                    ai2_variant="ai2_gate",
+                    activation_scheme=scheme,
+                    T=WEIGHT_SCAN_T,
+                    hidden_sizes=hidden_sizes,
+                )
+            )
+        for decay in decays if "leaky" in models else ():
             configs.append(
                 RunConfig(
                     name=f"inc_leaky_{scheme}_lam{weight_label(decay)}",

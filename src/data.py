@@ -13,6 +13,7 @@ from torch.utils.data import Dataset, Subset
 from torchvision import transforms
 
 DatasetName = Literal["mnist", "fashion_mnist", "mixed"]
+TrainingProtocol = Literal["cumulative", "single_class"]
 
 # Label count per dataset; "mixed" is MNIST (labels 0-9) plus FashionMNIST (labels 10-19).
 NUM_CLASSES: dict[DatasetName, int] = {"mnist": 10, "fashion_mnist": 10, "mixed": 20}
@@ -223,6 +224,33 @@ def reorder_stages(stages: list[Stage], stage_digits: list[list[int]]) -> list[S
     """
     train_data = cast(LabeledDataset, stages[-1].train_subset.dataset)
     return build_stages(train_data, stages[-1].test_data, stage_digits=stage_digits)
+
+
+def restrict_to_new_classes(stages: list[Stage]) -> list[Stage]:
+    """The single-class protocol: each stage trains on the classes it introduces, with no replay.
+
+    `digits_seen` and the test data stay as they are, so evaluation and the per-class accuracy
+    bookkeeping are unchanged; only the training subset shrinks to the classes that are new in
+    that stage (class k alone when every stage introduces one class).
+    """
+    train_data = cast(LabeledDataset, stages[-1].train_subset.dataset)
+    restricted = []
+    seen: frozenset[int] = frozenset()
+    for stage in stages:
+        new_digits = stage.digits_seen - seen
+        seen = stage.digits_seen
+        restricted.append(
+            Stage(
+                stage.index,
+                stage.digits_seen,
+                Subset(
+                    cast(Dataset[tuple[torch.Tensor, int]], train_data),
+                    _get_digit_indices(train_data, new_digits),
+                ),
+                stage.test_data,
+            )
+        )
+    return restricted
 
 
 def subsample_stages(stages: list[Stage], fraction: float, seed: int) -> list[Stage]:

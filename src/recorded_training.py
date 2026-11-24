@@ -14,6 +14,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from activity_recording import ActivityRecord, ActivityRecorder, build_activity_arrays
 from data import LabeledDataset, Stage
 from dynamics_insights import get_y_self_absmeans, get_y_self_per_neuron
 from inhibition_recording import (
@@ -64,6 +65,7 @@ class TrainingRecord:
         y_self_per_neuron_batch: Per layer name, one per-neuron row per training batch; empty
             unless `config.capture_y_self_per_batch`.
         inhibition: Per-layer inhibition scalars, see `inhibition_recording`.
+        activity: Per-neuron activity rates of the hidden layers, see `activity_recording`.
         train_seconds: Wall-clock training time.
     """
 
@@ -74,6 +76,7 @@ class TrainingRecord:
     y_self_per_neuron_epoch: dict[str, list[list[float]]] = field(default_factory=dict)
     y_self_per_neuron_batch: dict[str, list[list[float]]] = field(default_factory=dict)
     inhibition: InhibitionRecord = field(default_factory=InhibitionRecord)
+    activity: ActivityRecord = field(default_factory=ActivityRecord)
     train_seconds: float = 0.0
 
 
@@ -98,32 +101,40 @@ def train_and_record(
         ),
         hooks.on_batch_end,
     )
+    activity_recorder = ActivityRecorder(model)
     start_time = time.perf_counter()
-    run_incremental_training(
-        model,
-        stages,
-        device,
-        epochs_per_stage=config.epochs_per_stage,
-        lr=config.lr,
-        batch_size=config.batch_size,
-        on_epoch_end=_chain_epoch(
-            _chain_epoch(
-                _make_epoch_recorder(model, record, config.capture_y_self_per_epoch),
-                hooks.on_epoch_end,
-            ),
-            _make_epoch_evaluator(model, record, stages[0].test_data, device),
-        ),
-        on_stage_end=_chain_stage(
-            _chain_stage(
-                _make_stage_recorder(record),
-                _make_inhibition_stage_recorder(
-                    model, record, stages[0].test_data, device, config.num_classes
+    try:
+        run_incremental_training(
+            model,
+            stages,
+            device,
+            epochs_per_stage=config.epochs_per_stage,
+            lr=config.lr,
+            batch_size=config.batch_size,
+            on_epoch_end=_chain_epoch(
+                _chain_epoch(
+                    _make_epoch_recorder(model, record, config.capture_y_self_per_epoch),
+                    hooks.on_epoch_end,
                 ),
+                _make_epoch_evaluator(model, record, stages[0].test_data, device),
             ),
-            hooks.on_stage_end,
-        ),
-        on_batch_end=on_batch_end,
-    )
+            on_stage_end=_chain_stage(
+                _chain_stage(
+                    _chain_stage(
+                        _make_stage_recorder(record),
+                        _make_inhibition_stage_recorder(
+                            model, record, stages[0].test_data, device, config.num_classes
+                        ),
+                    ),
+                    _make_activity_stage_recorder(activity_recorder, stages[0].test_data, device),
+                ),
+                hooks.on_stage_end,
+            ),
+            on_batch_end=on_batch_end,
+        )
+    finally:
+        activity_recorder.close()
+    record.activity = activity_recorder.record
     record.train_seconds = time.perf_counter() - start_time
     return record
 
@@ -141,6 +152,7 @@ def build_arrays(record: TrainingRecord, num_classes: int = NUM_DIGITS) -> dict[
         "train_loss": RunArray(np.asarray(record.train_loss, dtype=np.float64), ("epoch",)),
     }
     arrays.update(build_inhibition_arrays(record.inhibition))
+    arrays.update(build_activity_arrays(record.activity))
     for layer, values in record.y_self_absmean.items():
         arrays[f"y_self_absmean/{layer}"] = RunArray(
             np.asarray(values, dtype=np.float64), ("epoch",)
@@ -237,6 +249,19 @@ def _make_inhibition_stage_recorder(
     def on_stage_end(stage_index: int, per_digit_accuracy: dict[int, float]) -> None:
         del stage_index, per_digit_accuracy
         record_test_stage(model, record.inhibition, test_data, device, num_classes)
+
+    return on_stage_end
+
+
+def _make_activity_stage_recorder(
+    recorder: ActivityRecorder, test_data: LabeledDataset, device: torch.device
+) -> StageCallback:
+    """Callback closing the stage's training moments and running the stage-end test pass."""
+
+    def on_stage_end(stage_index: int, per_digit_accuracy: dict[int, float]) -> None:
+        del stage_index, per_digit_accuracy
+        recorder.end_train_stage()
+        recorder.record_test_stage(test_data, device)
 
     return on_stage_end
 

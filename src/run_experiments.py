@@ -21,7 +21,7 @@ from pathlib import Path
 import incremental_scan
 import size_scan
 import sweep
-from data import NUM_CLASSES, DatasetName
+from data import NUM_CLASSES, DatasetName, TrainingProtocol
 from experiment_jobs import (
     Job,
     JobOutcome,
@@ -111,6 +111,8 @@ class LaunchRequest:
     epochs_per_stage: int | None = None
     train_fraction: float = 1.0
     split_seeds: bool = False
+    protocol: TrainingProtocol = "cumulative"
+    seeds: tuple[int, ...] | None = None
 
 
 def main(
@@ -269,7 +271,7 @@ def plan_jobs(
     """
     plan = []
     names: set[str] = set()
-    seeds = tuple(_draw_seeds(request.num_seeds))
+    seeds = request.seeds if request.seeds is not None else tuple(_draw_seeds(request.num_seeds))
     for config in configs:
         full = dataclasses.replace(
             config,
@@ -279,6 +281,7 @@ def plan_jobs(
             num_classes=NUM_CLASSES[request.dataset],
             shuffle_class_order=request.dataset == "mixed",
             train_fraction=request.train_fraction,
+            protocol=request.protocol,
         )
         if request.epochs_per_stage is not None:
             full = dataclasses.replace(full, epochs_per_stage=request.epochs_per_stage)
@@ -292,11 +295,12 @@ def plan_jobs(
 
 
 def _make_spec(request: LaunchRequest, scan: str, planned_runs: int) -> LaunchSpec:
-    seeds_mode = (
-        f"{request.num_seeds} random seeds per config"
-        if request.num_seeds > 1
-        else "single seed 0 per config"
-    )
+    if request.seeds is not None:
+        seeds_mode = f"explicit seeds {list(request.seeds)} per config"
+    elif request.num_seeds > 1:
+        seeds_mode = f"{request.num_seeds} random seeds per config"
+    else:
+        seeds_mode = "single seed 0 per config"
     return LaunchSpec(
         goal=request.goal,
         method=request.method,
@@ -310,6 +314,7 @@ def _make_spec(request: LaunchRequest, scan: str, planned_runs: int) -> LaunchSp
         classes_per_stage=request.classes_per_stage,
         workers=request.workers,
         use_mlflow=request.use_mlflow,
+        protocol=request.protocol,
     )
 
 
@@ -461,7 +466,12 @@ def _build_scan_configs(args: argparse.Namespace) -> list[RunConfig]:
     if args.scan == "incremental":
         if args.width is None:
             raise ValueError("--scan incremental needs --width")
-        return incremental_scan.build_incremental_configs(args.width, tuple(args.leaky_decays))
+        return incremental_scan.build_incremental_configs(
+            args.width,
+            tuple(args.leaky_decays),
+            models=tuple(args.models),
+            schemes=tuple(args.schemes),
+        )
     return SCAN_BUILDERS[args.scan]()
 
 
@@ -477,6 +487,34 @@ def _parse_args() -> argparse.Namespace:
         "unrolled ai2_gate and leaky layers at --width.",
     )
     parser.add_argument("--num-seeds", type=int, default=NUM_SEEDS)
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help="Explicit seeds instead of drawing --num-seeds random ones (to pair launches).",
+    )
+    parser.add_argument(
+        "--protocol",
+        choices=["cumulative", "single_class"],
+        default="cumulative",
+        help="'cumulative' (default): stage k trains on all classes seen so far. 'single_class': "
+        "stage k trains on the classes it introduces only, with no replay.",
+    )
+    parser.add_argument(
+        "--models",
+        choices=list(incremental_scan.MODELS),
+        nargs="+",
+        default=list(incremental_scan.MODELS),
+        help="Model types of the 'incremental' scan (default: all).",
+    )
+    parser.add_argument(
+        "--schemes",
+        choices=list(sweep.SCHEMES),
+        nargs="+",
+        default=list(sweep.SCHEMES),
+        help="Activation schemes of the 'incremental' scan's FCNN-type models (default: both).",
+    )
     parser.add_argument("--dataset", choices=list(NUM_CLASSES), default="mnist")
     parser.add_argument("--initial-classes", type=int, default=5)
     parser.add_argument("--classes-per-stage", type=int, default=1)
@@ -555,6 +593,8 @@ def _cli() -> int:
         epochs_per_stage=args.epochs_per_stage,
         train_fraction=args.train_fraction,
         split_seeds=args.split_seeds,
+        protocol=args.protocol,
+        seeds=None if args.seeds is None else tuple(args.seeds),
     )
     try:
         configs = _build_scan_configs(args)

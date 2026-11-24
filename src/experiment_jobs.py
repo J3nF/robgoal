@@ -29,6 +29,7 @@ from data import (
     get_stage_digits,
     permute_stage_digits,
     reorder_stages,
+    restrict_to_new_classes,
     subsample_stages,
 )
 from metrics import average_accuracy, backward_transfer, format_accuracy_matrix
@@ -291,11 +292,19 @@ def run_seed(
 def get_seed_stages(stages: list[Stage], config: RunConfig) -> list[Stage]:
     """The stages one seed trains on: class order and training subset per `config`.
 
-    Both draws depend only on `config.seed`, so a retried seed repeats them exactly.
+    Both draws depend only on `config.seed`, so a retried seed repeats them exactly. The
+    single-class protocol is applied after the class order is drawn and before subsampling.
+
+    Raises:
+        ValueError: if `config.protocol` is unknown.
     """
+    if config.protocol not in ("cumulative", "single_class"):
+        raise ValueError(f"Unknown protocol {config.protocol!r}")
     if config.shuffle_class_order:
         stage_digits = permute_stage_digits(get_stage_digits(stages), config.seed)
         stages = reorder_stages(stages, stage_digits)
+    if config.protocol == "single_class":
+        stages = restrict_to_new_classes(stages)
     return subsample_stages(stages, config.train_fraction, config.seed)
 
 
@@ -310,13 +319,16 @@ def _read_existing_metrics(path: Path, skip_existing: bool) -> tuple[float, floa
 def build_seed_variant(config: RunConfig, seed: int, num_seeds: int) -> RunConfig:
     """Per-seed copy of `config` with `seed` set and `name` suffixed.
 
-    The name gets the dataset (whenever it is not the default "mnist") and the seed (only when
-    replicating): default-dataset single-seed names stay what they were before either feature
-    existed, while names stay distinct across datasets and replicates.
+    The name gets the dataset (whenever it is not the default "mnist"), the protocol (whenever it
+    is not "cumulative") and the seed (only when replicating): default names stay what they were
+    before these features existed, while names stay distinct across datasets, protocols and
+    replicates.
     """
     name = config.name
     if config.dataset != "mnist":
         name = f"{name}_{config.dataset}"
+    if config.protocol != "cumulative":
+        name = f"{name}_{config.protocol}"
     if num_seeds > 1:
         name = f"{name}_seed{seed}"
     return dataclasses.replace(config, seed=seed, name=name)

@@ -83,7 +83,11 @@ def test_cnn_job_has_no_y_self_datasets(launch: Launch) -> None:
     run_job(_job(launch, make_cnn_config("cnn_job")))
 
     [run] = run_store.list_runs(launch.directory)
-    assert run.dataset_paths() == ["accuracy", "train_loss"]
+    assert [path for path in run.dataset_paths() if not path.startswith("activity/")] == [
+        "accuracy",
+        "train_loss",
+    ]
+    assert run.has_array("activity/test_mean/conv1")
 
 
 def test_replicate_job_writes_one_file_per_seed_with_the_given_seeds(launch: Launch) -> None:

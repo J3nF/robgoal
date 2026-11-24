@@ -4,6 +4,7 @@ import argparse
 
 import pytest
 
+import incremental_scan
 import run_experiments
 from incremental_scan import (
     build_incremental_configs,
@@ -69,3 +70,31 @@ def test_incremental_scan_without_width_is_refused() -> None:
 def test_width_scan_is_built_from_the_cli_widths() -> None:
     args = argparse.Namespace(scan="width", width=None, widths=[4, 8], leaky_decays=[0.9])
     assert len(run_experiments._build_scan_configs(args)) == 6
+
+
+def test_models_and_schemes_select_configs() -> None:
+    configs = incremental_scan.build_incremental_configs(
+        4, (0.25, 0.5), models=("fcnn", "leaky"), schemes=("relu_sigmoid",)
+    )
+
+    assert [c.name for c in configs] == [
+        "inc_fcnn_control_relu_sigmoid_hidden4",
+        "inc_leaky_relu_sigmoid_lam0p25",
+        "inc_leaky_relu_sigmoid_lam0p5",
+    ]
+
+
+def test_all_four_model_types_with_one_scheme() -> None:
+    configs = incremental_scan.build_incremental_configs(
+        12, (0.5,), models=incremental_scan.MODELS, schemes=("relu_sigmoid",)
+    )
+
+    assert len(configs) == 4
+    assert {c.activation_scheme for c in configs if c.model_kind == "fcnn"} == {"relu_sigmoid"}
+
+
+def test_unknown_model_or_scheme_is_refused() -> None:
+    with pytest.raises(ValueError, match="Unknown"):
+        incremental_scan.build_incremental_configs(4, models=("transformer",))
+    with pytest.raises(ValueError, match="Unknown"):
+        incremental_scan.build_incremental_configs(4, schemes=("tanh",))
