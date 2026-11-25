@@ -375,3 +375,498 @@ The launch ended at about 20:12 UTC with exit status 1.
 MLflow raised "database is locked" in 7 of the 55 jobs (the first at 17:30), and the launcher then continued those jobs without MLflow, so the `.h5` files are the record for them.
 All 55 `.h5` files exist and each holds 100 epochs of per-class accuracy (20 stages × 5 epochs).
 Because of the non-zero exit, the chain script did not plot; the figures in `results/plots/exhaustive/*_mixed*` were made by hand with `src/plot_incremental.py`.
+
+## 2026-11-24-18-18_e0da58e
+
+- **Started:** 2026-11-24T18:18:56+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-18-18_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.0 0.25 0.5 0.75 0.99 --goal 'Leakage search, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.0, 0.25, 0.5, 0.75, 0.99] (0.99 stands in for 1, which the layer forbids), W=12, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.0, 0.25, 0.5, 0.75, 0.99] (0.99 stands in for 1, which the layer forbids), W=12, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-18-21_e0da58e
+
+- **Started:** 2026-11-24T18:21:32+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-18-21_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.0 0.25 0.5 0.75 0.99 --goal 'Leakage search, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.0, 0.25, 0.5, 0.75, 0.99] (0.99 stands in for 1, which the layer forbids), W=12, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.0, 0.25, 0.5, 0.75, 0.99] (0.99 stands in for 1, which the layer forbids), W=12, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-18-55_e0da58e
+
+- **Started:** 2026-11-24T18:55:39+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-18-55_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.87 --goal 'Leakage search, bisection step 1 of 5: accuracy at the midpoint 0.870000 of [0.75, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.870000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, bisection step 1 of 5: accuracy at the midpoint 0.870000 of [0.75, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.870000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-19-05_e0da58e
+
+- **Started:** 2026-11-24T19:05:01+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-19-05_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.9299999999999999 --goal 'Leakage search, bisection step 2 of 5: accuracy at the midpoint 0.930000 of [0.87, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.930000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, bisection step 2 of 5: accuracy at the midpoint 0.930000 of [0.87, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.930000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-19-14_e0da58e
+
+- **Started:** 2026-11-24T19:14:04+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-19-14_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.96 --goal 'Leakage search, bisection step 3 of 5: accuracy at the midpoint 0.960000 of [0.9299999999999999, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.960000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, bisection step 3 of 5: accuracy at the midpoint 0.960000 of [0.9299999999999999, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.960000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-19-23_e0da58e
+
+- **Started:** 2026-11-24T19:23:17+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-19-23_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.975 --goal 'Leakage search, bisection step 4 of 5: accuracy at the midpoint 0.975000 of [0.96, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.975000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, bisection step 4 of 5: accuracy at the midpoint 0.975000 of [0.96, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.975000, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-19-32_e0da58e
+
+- **Started:** 2026-11-24T19:32:30+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-19-32_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --models leaky --leaky-decays 0.9824999999999999 --goal 'Leakage search, bisection step 5 of 5: accuracy at the midpoint 0.982500 of [0.975, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.982500, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Leakage search, bisection step 5 of 5: accuracy at the midpoint 0.982500 of [0.975, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.982500, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-19-41_e0da58e
+
+- **Started:** 2026-11-24T19:41:40+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-19-41_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 2 --leaky-decays 0.99 --protocol cumulative --goal 'Main comparison, cumulative protocol, W=2: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 2, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, cumulative protocol, W=2: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 2, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-20-05_e0da58e
+
+- **Started:** 2026-11-24T20:05:41+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-20-05_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 4 --leaky-decays 0.99 --protocol cumulative --goal 'Main comparison, cumulative protocol, W=4: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 4, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, cumulative protocol, W=4: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 4, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-20-30_e0da58e
+
+- **Started:** 2026-11-24T20:30:18+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-20-30_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 8 --leaky-decays 0.99 --protocol cumulative --goal 'Main comparison, cumulative protocol, W=8: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 8, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, cumulative protocol, W=8: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 8, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-20-56_e0da58e
+
+- **Started:** 2026-11-24T20:56:30+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-20-56_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --leaky-decays 0.99 --protocol cumulative --goal 'Main comparison, cumulative protocol, W=12: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 12, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, cumulative protocol, W=12: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 12, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-21-24_e0da58e
+
+- **Started:** 2026-11-24T21:24:06+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** single_class
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-21-24_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 2 --leaky-decays 0.99 --protocol single_class --goal 'Main comparison, single_class protocol, W=2: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 2, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, single_class protocol, W=2: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 2, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-21-33_e0da58e
+
+- **Started:** 2026-11-24T21:33:11+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** single_class
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-21-33_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 4 --leaky-decays 0.99 --protocol single_class --goal 'Main comparison, single_class protocol, W=4: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 4, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, single_class protocol, W=4: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 4, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-21-42_e0da58e
+
+- **Started:** 2026-11-24T21:42:15+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** single_class
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-21-42_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 8 --leaky-decays 0.99 --protocol single_class --goal 'Main comparison, single_class protocol, W=8: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 8, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, single_class protocol, W=8: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 8, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-11-24-21-51_e0da58e
+
+- **Started:** 2026-11-24T21:51:42+00:00
+- **Branch:** single_class_learning
+- **Commit:** e0da58e07beaa00fa46b69818bb360f0f88c64d4
+- **Scan:** incremental
+- **Planned runs:** 20
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** single_class
+- **Workers:** 24
+- **MLflow:** off
+- **Results:** `results/2026-11-24-21-51_e0da58e/`
+
+Command:
+
+```sh
+python src/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --split-seeds --workers 24 --no-mlflow --width 12 --leaky-decays 0.99 --protocol single_class --goal 'Main comparison, single_class protocol, W=12: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 12, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.' --code-changes 'Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.'
+```
+
+### Goal
+
+Main comparison, single_class protocol, W=12: final accuracy and per-neuron activity rates of the unrolled ai2, leaky ai2, FCNN and CNN.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only), FCNN control and CNN control with matched channels, relu_sigmoid, four hidden layers of width 12, mixed 20-class dataset, 1 initial class and 1 class per stage, single_class, 5 epochs per stage, 5 seeds.
+
+### Code changes
+
+Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
