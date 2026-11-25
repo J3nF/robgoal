@@ -2,7 +2,7 @@
 
 All 14 launches of `scripts/run_all_launches.py` finished (launch ids in `results/pipeline_state.json`,
 lab-book entries `2026-11-24-18-21_e0da58e` to `2026-11-24-21-51_e0da58e`), each with all 5 seeds in
-every cell (`results/plots/single_class_study/completeness.txt` says "complete"). Seeds are the five of the
+every cell (`results/plots/2026-11-24-single_class_study/completeness.txt` says "complete"). Seeds are the five of the
 17 Nov launches; n=5, so the numbers below are seed intervals, not significance claims. "sd" is the
 population standard deviation over seeds, except in the leakage table (sample std, as the driver wrote it).
 
@@ -29,7 +29,7 @@ launch before this branch used `build_stages`, so even "1 initial class, 1 per s
 
 ## Figures
 
-Made by `src/plot_study.py` into `results/plots/single_class_study/` (PNG and PDF of each).
+Made by `src/plot_study.py` into `results/plots/2026-11-24-single_class_study/` (PNG and PDF of each).
 
 | Figure files | Step | Content |
 | --- | --- | --- |

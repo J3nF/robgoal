@@ -173,11 +173,13 @@ def test_histogram_figures_share_y_and_set_x_limits(groups) -> None:
     visible = [ax for ax in fig.axes if ax.get_visible()]
     assert len(visible) == 4 * 2  # four networks, two layers each
     assert len({ax.get_ylim() for ax in visible}) == 1
+    assert len({ax.get_xlim() for ax in visible}) == 1
     low, high = visible[0].get_xlim()
     assert 0.1 <= low < high <= 1.0
     fig = ps.plot_network_histograms(groups, "single_class", 8)
     assert len(fig.axes) == 4
     assert len({ax.get_ylim() for ax in fig.axes}) == 1
+    assert len({ax.get_xlim() for ax in fig.axes}) == 1
 
 
 def test_heatmap_tables(groups) -> None:

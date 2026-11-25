@@ -3,7 +3,7 @@
 Status: Phase 1 (coarse) and Phase 2 (exhaustive) are finished for MNIST, FashionMNIST, and the mixed 20-class protocol.
 Setup: width 12, four equal hidden layers, class-incremental protocol with 1 initial class and 1 class per stage, 5 random seeds shared by all models of a launch.
 Coarse runs use 1 epoch per stage (mixed also 25 % of every stage's training examples); exhaustive runs use 5 epochs per stage and all training examples.
-The coarse and size-pilot figures in `results/plots/coarse/` and `results/plots/size_pilot/` were re-rendered after the meeting deadline, at the researcher's request (zero x margin, shared inhibition y ranges, small label fixes), from the same launches, so numbers are unchanged but the files differ from the versions made for the meeting; the meeting versions were not kept, which departs from the rule not to overwrite Phase 1 figures.
+The coarse and size-pilot figures in `results/plots/2026-11-17-coarse/` and `results/plots/2026-11-17-size_pilot/` were re-rendered after the meeting deadline, at the researcher's request (zero x margin, shared inhibition y ranges, small label fixes), from the same launches, so numbers are unchanged but the files differ from the versions made for the meeting; the meeting versions were not kept, which departs from the rule not to overwrite Phase 1 figures.
 Every figure title says "coarse" or "exhaustive"; paths are relative to the repository root.
 Spreads are sample standard deviations (n−1) over 5 seeds; intervals are 95 % t-intervals.
 
@@ -24,17 +24,17 @@ Spreads are sample standard deviations (n−1) over 5 seeds; intervals are 95 % 
 
 | # | Item | Figure (PNG; PDF next to it) | Finding | Launch id | Coarse or exhaustive |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Size pilot | `results/plots/size_pilot/width_pilot.png`, `width_table.csv` | Only the `relu_sigmoid` FCNN shows interference that shrinks with width (final backward transfer −0.17 at W=2, about 0 at W=64); the CNN never does; W=12 chosen. | `2026-11-17-14-54_02ca940` | coarse |
-| 2 | 2.0 Heatmap, MNIST | `results/plots/coarse/heatmap_mnist.png` | The `relu_sigmoid` models keep most old classes (diagonal introduction, slow fade below the diagonal); `sigmoid` models only ever predict class 1. | `2026-11-17-15-15_f7ca382` | coarse |
-| 3 | 2.0 Heatmap, FashionMNIST | `results/plots/coarse/heatmap_fashion_mnist.png` | Same pattern with lower accuracy (final average 0.77 to 0.87 for `relu_sigmoid` models and CNN). | `2026-11-17-15-22_f7ca382` | coarse |
-| 4 | 2.0 Heatmap, mixed 20 classes | `results/plots/coarse/heatmap_mixed.png` (by label, MNIST and FashionMNIST marked), `heatmap_mixed_by_rank.png` (by introduction rank, diagonal marks) | Controls reach 0.79 (FCNN) and 0.84 (CNN) final accuracy; unrolled gate 0.73; leaky 0.69; `sigmoid` models are at chance (0.05). | `2026-11-17-15-29_f7ca382` | coarse |
-| 5 | 2.1 Newest-class curves | `results/plots/coarse/newest_class_mnist.png`, `newest_class_fashion_mnist.png`, `newest_class_mixed.png` | The unrolled gate matches the FCNN control on newest-class accuracy and backward transfer (MNIST final accuracy 0.916 versus 0.920); the leaky layer learns new classes more slowly (MNIST newest-class accuracy 0.83 versus 0.93). | the three launches above | coarse |
+| 1 | Size pilot | `results/plots/2026-11-17-size_pilot/width_pilot.png`, `width_table.csv` | Only the `relu_sigmoid` FCNN shows interference that shrinks with width (final backward transfer −0.17 at W=2, about 0 at W=64); the CNN never does; W=12 chosen. | `2026-11-17-14-54_02ca940` | coarse |
+| 2 | 2.0 Heatmap, MNIST | `results/plots/2026-11-17-coarse/heatmap_mnist.png` | The `relu_sigmoid` models keep most old classes (diagonal introduction, slow fade below the diagonal); `sigmoid` models only ever predict class 1. | `2026-11-17-15-15_f7ca382` | coarse |
+| 3 | 2.0 Heatmap, FashionMNIST | `results/plots/2026-11-17-coarse/heatmap_fashion_mnist.png` | Same pattern with lower accuracy (final average 0.77 to 0.87 for `relu_sigmoid` models and CNN). | `2026-11-17-15-22_f7ca382` | coarse |
+| 4 | 2.0 Heatmap, mixed 20 classes | `results/plots/2026-11-17-coarse/heatmap_mixed.png` (by label, MNIST and FashionMNIST marked), `heatmap_mixed_by_rank.png` (by introduction rank, diagonal marks) | Controls reach 0.79 (FCNN) and 0.84 (CNN) final accuracy; unrolled gate 0.73; leaky 0.69; `sigmoid` models are at chance (0.05). | `2026-11-17-15-29_f7ca382` | coarse |
+| 5 | 2.1 Newest-class curves | `results/plots/2026-11-17-coarse/newest_class_mnist.png`, `newest_class_fashion_mnist.png`, `newest_class_mixed.png` | The unrolled gate matches the FCNN control on newest-class accuracy and backward transfer (MNIST final accuracy 0.916 versus 0.920); the leaky layer learns new classes more slowly (MNIST newest-class accuracy 0.83 versus 0.93). | the three launches above | coarse |
 | 6 | 2.3 Leaky layer versus unrolled gate | same files as 5 and 2 | Leaky inhibition (λ=0.9) lowers final accuracy (MNIST 0.858 versus 0.916) and its backward transfer is at or above 0 in the coarse runs (+0.018 MNIST, −0.015 FashionMNIST, versus −0.019 and −0.040 for the unrolled gate); the exhaustive runs do not confirm this (leaky λ=0.9: −0.032 MNIST, −0.062 FashionMNIST, versus −0.027 and −0.055 for the unrolled gate). | the three launches above | coarse |
-| 7 | 2.4 Inhibition per layer | `results/plots/coarse/inhibition_mean_<dataset>_<model>.png`, `inhibition_var_<dataset>_<model>.png`, comparison `inhibition_eval_<dataset>.png` | The unrolled gate's inhibition mean falls slowly with stages (0.13 to 0.07 in the last hidden layer on MNIST); the leaky layer's rises with depth and stages (mixed: 0.06 to 0.31 in the last hidden layer); the `sigmoid` layers sit at a constant value. | the three launches above | coarse |
+| 7 | 2.4 Inhibition per layer | `results/plots/2026-11-17-coarse/inhibition_mean_<dataset>_<model>.png`, `inhibition_var_<dataset>_<model>.png`, comparison `inhibition_eval_<dataset>.png` | The unrolled gate's inhibition mean falls slowly with stages (0.13 to 0.07 in the last hidden layer on MNIST); the leaky layer's rises with depth and stages (mixed: 0.06 to 0.31 in the last hidden layer); the `sigmoid` layers sit at a constant value. | the three launches above | coarse |
 
 ## Phase 2: Exhaustive Runs (5 Epochs per Stage, Full Training Sets)
 
-Exhaustive MNIST, launch `2026-11-17-16-00_ef03c45` (55 runs, 11 configs: leaky λ = 0.5, 0.9, 0.99 added); figures in `results/plots/exhaustive/` (same file names as the coarse figures).
+Exhaustive MNIST, launch `2026-11-17-16-00_ef03c45` (55 runs, 11 configs: leaky λ = 0.5, 0.9, 0.99 added); figures in `results/plots/2026-11-17-exhaustive/` (same file names as the coarse figures).
 
 | Model (MNIST, width 12, 5 seeds) | Final accuracy (mean ± std) | Final backward transfer D, 95 % interval |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Exhaustive FashionMNIST, launch `2026-11-17-16-44_ef03c45` (55 runs), same figur
 - Larger λ does not help accuracy here (0.780, 0.838, 0.834), unlike MNIST (0.882, 0.916, 0.924).
 - The unrolled gate and the leaky layers with `sigmoid` stay at chance.
 
-Exhaustive mixed (20 classes, labels 0–9 MNIST, 10–19 FashionMNIST, class order random per seed), launch `2026-11-17-17-28_ef03c45` (55 runs, about 2 h 40 min), figures `results/plots/exhaustive/*_mixed*`:
+Exhaustive mixed (20 classes, labels 0–9 MNIST, 10–19 FashionMNIST, class order random per seed), launch `2026-11-17-17-28_ef03c45` (55 runs, about 2 h 40 min), figures `results/plots/2026-11-17-exhaustive/*_mixed*`:
 
 | Model (mixed, width 12, 5 seeds) | Final accuracy (mean ± std) | Final backward transfer D, 95 % interval |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ Exhaustive mixed (20 classes, labels 0–9 MNIST, 10–19 FashionMNIST, class or
 
 ### Exhaustive Figures (Items 2.0, 2.1, 2.3, 2.4)
 
-All in `results/plots/exhaustive/` (PNG and PDF), launches as above, all exhaustive; the dataset is in the file name.
+All in `results/plots/2026-11-17-exhaustive/` (PNG and PDF), launches as above, all exhaustive; the dataset is in the file name.
 
 | Figure | Finding |
 | --- | --- |

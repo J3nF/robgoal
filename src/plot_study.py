@@ -285,13 +285,17 @@ def get_correlations(points: list[Point], protocol: str) -> list[Correlation]:
 # --- figures ---------------------------------------------------------------------------------
 
 
-def _histogram_axes(
-    ax: Axes, phases: dict[str, np.ndarray], title: str, bins: int = HISTOGRAM_BINS
-) -> None:
+def _shared_edges(
+    panels: Sequence[dict[str, np.ndarray]], bins: int = HISTOGRAM_BINS
+) -> np.ndarray:
+    """Bin edges spanning the data of every panel, so all subplots share one activity axis."""
+    low = min(float(v.min()) for phases in panels for v in phases.values())
+    high = max(float(v.max()) for phases in panels for v in phases.values())
+    return np.linspace(low, high, bins + 1) if high > low else np.array([low - 0.5, high + 0.5])
+
+
+def _histogram_axes(ax: Axes, phases: dict[str, np.ndarray], title: str, edges: np.ndarray) -> None:
     """Step histograms of each phase's neuron rates, as the fraction of neurons per bin."""
-    low = min(float(v.min()) for v in phases.values())
-    high = max(float(v.max()) for v in phases.values())
-    edges = np.linspace(low, high, bins + 1) if high > low else np.array([low - 0.5, high + 0.5])
     edge_list = edges.tolist()
     for phase, values in phases.items():
         ax.hist(
@@ -302,41 +306,49 @@ def _histogram_axes(
             color=PHASE_COLORS[phase],
             label=phase,
         )
-    ax.set_xlim(low, high)
+    ax.set_xlim(edges[0], edges[-1])
     ax.set_title(title, fontsize="x-small")
 
 
 def plot_layer_histograms(groups: dict[Cell, list[RunFile]], protocol: str, width: int) -> Figure:
-    """Rows are networks, columns the layers: training and test neuron rates, pooled over seeds."""
+    """Rows are networks, columns the layers: training and test neuron rates, pooled over seeds.
+
+    All subplots share the x axis (one activity range and one set of bins) and the y axis.
+    """
     present = [n for n in NETWORKS if groups.get((protocol, width, n))]
-    layer_counts = {
-        n: len(get_layers(groups[(protocol, width, n)][0], "activity/test_mean")) for n in present
-    }
-    columns = max(layer_counts.values())
-    fig, axes = plt.subplots(
-        len(present),
-        columns,
-        figsize=(2.2 * columns, 1.9 * len(present)),
-        sharey=True,
-        squeeze=False,
-    )
-    for ax in axes.flat:
-        ax.set_visible(False)
+    panels: dict[tuple[int, int], tuple[str, dict[str, np.ndarray]]] = {}
     for row, network in enumerate(present):
         runs = groups[(protocol, width, network)]
         train = [get_train_activity(r) for r in runs]
         test = [get_end_activity(r, "mean") for r in runs]
         for col, layer in enumerate(test[0]):
-            ax = axes[row, col]
-            ax.set_visible(True)
-            phases = {
-                "train": np.concatenate([t[layer] for t in train]),
-                "test": np.concatenate([t[layer] for t in test]),
-            }
-            _histogram_axes(ax, phases, f"{network}, {layer}")
-            ax.set_xlabel("activity rate", fontsize="x-small")
-            if col == 0:
-                ax.set_ylabel("fraction of neurons", fontsize="x-small")
+            panels[(row, col)] = (
+                f"{network}, {layer}",
+                {
+                    "train": np.concatenate([t[layer] for t in train]),
+                    "test": np.concatenate([t[layer] for t in test]),
+                },
+            )
+    columns = 1 + max(col for _, col in panels)
+    edges = _shared_edges([phases for _, phases in panels.values()])
+    fig, axes = plt.subplots(
+        len(present),
+        columns,
+        figsize=(2.2 * columns, 1.9 * len(present)),
+        sharex=True,
+        sharey=True,
+        squeeze=False,
+    )
+    for ax in axes.flat:
+        ax.set_visible(False)
+    for (row, col), (title, phases) in panels.items():
+        ax = axes[row, col]
+        ax.set_visible(True)
+        _histogram_axes(ax, phases, title, edges)
+        ax.tick_params(labelbottom=True)
+        ax.set_xlabel("activity rate", fontsize="x-small")
+        if col == 0:
+            ax.set_ylabel("fraction of neurons", fontsize="x-small")
     axes[0, 0].legend(fontsize="x-small")
     fig.suptitle(
         f"{protocol}, W={width}: per-layer neuron activity rates, seeds pooled", fontsize="small"
@@ -345,18 +357,28 @@ def plot_layer_histograms(groups: dict[Cell, list[RunFile]], protocol: str, widt
 
 
 def plot_network_histograms(groups: dict[Cell, list[RunFile]], protocol: str, width: int) -> Figure:
-    """One subplot per network: training and test neuron rates of all layers and seeds pooled."""
+    """One subplot per network: training and test neuron rates of all layers and seeds pooled.
+
+    All subplots share the x axis (one activity range and one set of bins) and the y axis.
+    """
     present = [n for n in NETWORKS if groups.get((protocol, width, n))]
-    fig, axes = plt.subplots(
-        1, len(present), figsize=(2.4 * len(present), 2.2), sharey=True, squeeze=False
-    )
-    for ax, network in zip(axes[0], present):
+    panels = []
+    for network in present:
         runs = groups[(protocol, width, network)]
-        phases = {
-            "train": np.concatenate([v for r in runs for v in get_train_activity(r).values()]),
-            "test": np.concatenate([v for r in runs for v in get_end_activity(r, "mean").values()]),
-        }
-        _histogram_axes(ax, phases, network)
+        panels.append(
+            {
+                "train": np.concatenate([v for r in runs for v in get_train_activity(r).values()]),
+                "test": np.concatenate(
+                    [v for r in runs for v in get_end_activity(r, "mean").values()]
+                ),
+            }
+        )
+    edges = _shared_edges(panels)
+    fig, axes = plt.subplots(
+        1, len(present), figsize=(2.4 * len(present), 2.2), sharex=True, sharey=True, squeeze=False
+    )
+    for ax, network, phases in zip(axes[0], present, panels):
+        _histogram_axes(ax, phases, network, edges)
         ax.set_xlabel("activity rate", fontsize="x-small")
     axes[0, 0].set_ylabel("fraction of neurons", fontsize="x-small")
     axes[0, 0].legend(fontsize="x-small")
