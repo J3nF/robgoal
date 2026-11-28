@@ -623,10 +623,9 @@ results/*
 # explicitly -- ignore it too in case that ever silently stops applying.
 /mlruns/
 
-# J3nF additions
-WRITING_STYLE.md
+# J3nF LLM contexts
 CLAUDE.md
-GET_PROMPT.md
 CODING_STYLE.md
-GLOBAL_CLAUDE_LINUX.md
-GLOBAL_CLAUDE_LINUX_NOTS_NORUST.md
+GET_PROMPT.md
+SET_PROMPT.md
+WRITING_STYLE.md
