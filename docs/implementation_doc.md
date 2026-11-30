@@ -391,6 +391,15 @@ across every launch passed to it. After the legacy import its numbers equal the 
 
 ## Leakage search and launch driver: `leakage_search.py`, `scripts/run_all_launches.py`
 
+The decay of `LeakyLayer` sets the memory of the inhibition, and both ends of its range are special cases.
+`decay = 0` does not mean "no forgetting".
+It gives `I_i = a_{i-1}`, a memory of exactly one preceding sample, so the inhibition forgets at once.
+`decay = 1` is forbidden (`decay < 1`), because it would freeze `I` at 0 and switch ai2 off.
+Values near 1 turn `I` into a slow running average with a memory of about `1 / (1 - decay)` samples.
+For example, `decay = 0.99` remembers about 100 samples, so the gate is nearly constant and depends little on the preceding samples.
+The state is carried across batches and reset at stage starts.
+Long memory therefore means `decay` near 1, and not near 0.
+
 `leakage_search` holds the search rules: the decay grid `GRID` (0.99 stands in for 1, since
 `LeakyLayer` requires decay < 1), `best_neighbour_pair` (adjacent grid values with the highest
 summed mean accuracy) and `keep_half` (bisection: keep the half whose endpoints have the higher
