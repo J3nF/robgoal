@@ -21,8 +21,10 @@ from torch import nn
 from lib import sweep
 from lib.data import (
     NUM_CLASSES,
+    SHARE_PROTOCOLS,
     DatasetName,
     Stage,
+    apply_class_shares,
     build_stage_digits,
     build_stages,
     get_mnist_data,
@@ -293,19 +295,42 @@ def get_seed_stages(stages: list[Stage], config: RunConfig) -> list[Stage]:
     """The stages one seed trains on: class order and training subset per `config`.
 
     Both draws depend only on `config.seed`, so a retried seed repeats them exactly. The
-    single-class protocol is applied after the class order is drawn and before subsampling.
+    protocol (single-class, or the class shares of `mostly_new` / `spaced_new`) is applied after
+    the class order is drawn and before subsampling.
 
     Raises:
         ValueError: if `config.protocol` is unknown.
     """
-    if config.protocol not in ("cumulative", "single_class"):
-        raise ValueError(f"Unknown protocol {config.protocol!r}")
+    check_protocol(config)
     if config.shuffle_class_order:
         stage_digits = permute_stage_digits(get_stage_digits(stages), config.seed)
         stages = reorder_stages(stages, stage_digits)
     if config.protocol == "single_class":
         stages = restrict_to_new_classes(stages)
+    elif config.protocol in SHARE_PROTOCOLS:
+        stages = apply_class_shares(
+            stages, config.protocol, config.new_class_share, config.replay_decay
+        )
     return subsample_stages(stages, config.train_fraction, config.seed)
+
+
+def check_protocol(config: RunConfig) -> None:
+    """Raises `ValueError` if `config.protocol` is unknown or lacks what it needs.
+
+    The protocols of `SHARE_PROTOCOLS` draw epochs by class shares, so they need a fixed epoch
+    length (`examples_per_epoch`), and their shares must be valid.
+    """
+    if config.protocol not in ("cumulative", "single_class", *SHARE_PROTOCOLS):
+        raise ValueError(f"Unknown protocol {config.protocol!r}")
+    if config.protocol in SHARE_PROTOCOLS:
+        if config.examples_per_epoch is None:
+            raise ValueError(
+                f"Protocol {config.protocol!r} needs examples_per_epoch, not full_pass"
+            )
+        if not 0.0 < config.new_class_share <= 1.0:
+            raise ValueError(f"new_class_share must be in (0, 1], got {config.new_class_share}")
+        if not 0.0 < config.replay_decay < 1.0:
+            raise ValueError(f"replay_decay must be in (0, 1), got {config.replay_decay}")
 
 
 def _read_existing_metrics(path: Path, skip_existing: bool) -> tuple[float, float]:

@@ -13,7 +13,7 @@ from typing import Any, cast
 import torch
 from torch.utils.data import Dataset, Subset
 
-from lib.data import DatasetName, Stage
+from lib.data import DatasetName, Stage, build_stages
 from lib.run_config import RunConfig
 
 FAIL_MARKER_ENV = "FAKES_FAIL_MARKER"
@@ -145,3 +145,27 @@ def mlflow_probe_stage_builder(
     with Path(os.environ[MLFLOW_PROBE_ENV]).open("a") as f:
         f.write(f"{os.getpid()} {'mlflow' in sys.modules}\n")
     return make_stages()
+
+
+PER_CLASS_DIGITS = 30
+
+
+class DigitData:
+    """`PER_CLASS_DIGITS` examples for each of 10 digits; the input is the label."""
+
+    def __init__(self) -> None:
+        self.targets = torch.tensor([digit for digit in range(10) for _ in range(PER_CLASS_DIGITS)])
+
+    def __len__(self) -> int:
+        return len(self.targets)
+
+    def __getitem__(self, index: int) -> tuple[torch.Tensor, int]:
+        return torch.ones(1) * int(self.targets[index]), int(self.targets[index])
+
+
+def make_digit_stages(num_stages: int = 3, classes_per_stage: int = 1) -> list[Stage]:
+    """Cumulative stages over `DigitData`, introducing `classes_per_stage` digits at a time."""
+    digits = [
+        list(range(k * classes_per_stage, (k + 1) * classes_per_stage)) for k in range(num_stages)
+    ]
+    return build_stages(DigitData(), DigitData(), stage_digits=digits)

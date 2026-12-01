@@ -27,6 +27,7 @@ from lib.experiment_jobs import (
     StageBuilder,
     build_seed_variant,
     build_stages_for,
+    check_protocol,
     init_worker,
     run_job,
 )
@@ -116,6 +117,8 @@ class LaunchRequest:
     protocol: TrainingProtocol = "cumulative"
     seeds: tuple[int, ...] | None = None
     examples_per_epoch: int | None = None
+    new_class_share: float = 0.8
+    replay_decay: float = 0.5
 
 
 def main(
@@ -286,7 +289,10 @@ def plan_jobs(
             train_fraction=request.train_fraction,
             protocol=request.protocol,
             examples_per_epoch=request.examples_per_epoch,
+            new_class_share=request.new_class_share,
+            replay_decay=request.replay_decay,
         )
+        check_protocol(full)
         if request.epochs_per_stage is not None:
             full = dataclasses.replace(full, epochs_per_stage=request.epochs_per_stage)
         for seed in seeds:
@@ -318,11 +324,23 @@ def _make_spec(request: LaunchRequest, scan: str, planned_runs: int) -> LaunchSp
         classes_per_stage=request.classes_per_stage,
         workers=request.workers,
         use_mlflow=request.use_mlflow,
-        protocol=request.protocol,
+        protocol=_describe_protocol(request),
         examples_per_epoch=(
             LEGACY_EPOCH if request.examples_per_epoch is None else str(request.examples_per_epoch)
         ),
     )
+
+
+def _describe_protocol(request: LaunchRequest) -> str:
+    """The lab-book text of the protocol, with the parameters of the share protocols."""
+    if request.protocol == "mostly_new":
+        return f"mostly_new (new_class_share {request.new_class_share})"
+    if request.protocol == "spaced_new":
+        return (
+            f"spaced_new (new_class_share {request.new_class_share}, "
+            f"replay_decay {request.replay_decay})"
+        )
+    return request.protocol
 
 
 def _prepare_mlflow(request: LaunchRequest, env: LaunchEnv) -> MlflowSettings | None:
@@ -455,6 +473,13 @@ def _positive_int(text: str) -> int:
     return value
 
 
+def _open_fraction(text: str) -> float:
+    value = float(text)
+    if not 0.0 < value < 1.0:
+        raise argparse.ArgumentTypeError(f"must be in (0, 1), got {value}")
+    return value
+
+
 def _epoch_length(text: str) -> int | None:
     """The `--examples-per-epoch` value: a positive integer, or `full_pass` for the legacy rule."""
     if text == LEGACY_EPOCH:
@@ -515,10 +540,28 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--protocol",
-        choices=["cumulative", "single_class"],
+        choices=["cumulative", "single_class", "mostly_new", "spaced_new"],
         default="cumulative",
         help="'cumulative' (default): stage k trains on all classes seen so far. 'single_class': "
-        "stage k trains on the classes it introduces only, with no replay.",
+        "stage k trains on the classes it introduces only, with no replay. 'mostly_new': all "
+        "classes seen, but the classes the stage introduces take --new-class-share of every "
+        "epoch and the older classes split the rest evenly. 'spaced_new': like 'mostly_new', but "
+        "older classes appear less often with age (--replay-decay). Both need an integer "
+        "--examples-per-epoch.",
+    )
+    parser.add_argument(
+        "--new-class-share",
+        type=_fraction,
+        default=0.8,
+        help="'mostly_new' and 'spaced_new': share of every epoch taken by the classes a stage "
+        "introduces (default 0.8).",
+    )
+    parser.add_argument(
+        "--replay-decay",
+        type=_open_fraction,
+        default=0.5,
+        help="'spaced_new': an older class introduced a stages ago gets the weight "
+        "replay_decay**(a-1) within the older classes' share (default 0.5).",
     )
     parser.add_argument(
         "--models",
@@ -622,6 +665,8 @@ def _cli() -> int:
         split_seeds=args.split_seeds,
         protocol=args.protocol,
         examples_per_epoch=args.examples_per_epoch,
+        new_class_share=args.new_class_share,
+        replay_decay=args.replay_decay,
         seeds=None if args.seeds is None else tuple(args.seeds),
     )
     try:

@@ -4,7 +4,7 @@ data protocol"."""
 import random
 import ssl
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal, Protocol, cast
 
 import certifi
@@ -14,7 +14,9 @@ from torch.utils.data import Dataset, Subset
 from torchvision import transforms
 
 DatasetName = Literal["mnist", "fashion_mnist", "mixed"]
-TrainingProtocol = Literal["cumulative", "single_class"]
+TrainingProtocol = Literal["cumulative", "single_class", "mostly_new", "spaced_new"]
+# Protocols whose epochs are drawn by per-class shares; they need a fixed epoch length.
+SHARE_PROTOCOLS = ("mostly_new", "spaced_new")
 
 # Label count per dataset; "mixed" is MNIST (labels 0-9) plus FashionMNIST (labels 10-19).
 NUM_CLASSES: dict[DatasetName, int] = {"mnist": 10, "fashion_mnist": 10, "mixed": 20}
@@ -82,12 +84,15 @@ class Stage:
         train_subset: Training examples for every digit in `digits_seen`.
         test_data: The full test set (all classes of the dataset), used both to
             measure forgetting on seen digits and generalization to unseen ones.
+        class_shares: Share of every epoch each digit takes (summing to 1), for the protocols
+            of `SHARE_PROTOCOLS`; `None` draws uniformly over the examples of `train_subset`.
     """
 
     index: int
     digits_seen: frozenset[int]
     train_subset: Subset
     test_data: LabeledDataset
+    class_shares: dict[int, float] | None = None
 
 
 class MixedDataset:
@@ -270,11 +275,8 @@ def subsample_stages(stages: list[Stage], fraction: float, seed: int) -> list[St
     base = stages[-1].train_subset.dataset
     keep = torch.rand(len(base), generator=torch.Generator().manual_seed(seed)) < fraction  # ty: ignore[invalid-argument-type]
     return [
-        Stage(
-            stage.index,
-            stage.digits_seen,
-            Subset(base, [i for i in stage.train_subset.indices if keep[i]]),
-            stage.test_data,
+        replace(
+            stage, train_subset=Subset(base, [i for i in stage.train_subset.indices if keep[i]])
         )
         for stage in stages
     ]
@@ -347,8 +349,82 @@ def draw_epoch_indices(
 def draw_epoch(stage: Stage, examples_per_epoch: int) -> Subset:
     """The training data of one epoch of `stage`: `examples_per_epoch` examples of its subset.
 
-    Draws uniformly over the examples of `stage.train_subset` (proportional to class size), see
-    `draw_epoch_indices` for replacement and seeding.
+    Without `stage.class_shares` the draw is uniform over the examples of `stage.train_subset`
+    (proportional to class size).
+    With them, each digit contributes `get_epoch_counts` of its share, balanced within a share
+    group, so the per-class counts of every epoch are fixed and the epoch length is exact.
+    See `draw_epoch_indices` for replacement and seeding.
     """
-    indices = draw_epoch_indices([stage.train_subset.indices], [examples_per_epoch])
-    return Subset(stage.train_subset.dataset, indices)
+    dataset = stage.train_subset.dataset
+    indices = stage.train_subset.indices
+    if stage.class_shares is None:
+        return Subset(dataset, draw_epoch_indices([indices], [examples_per_epoch]))
+    digits = sorted(stage.class_shares)
+    labels = cast(LabeledDataset, dataset).targets[torch.tensor(indices, dtype=torch.long)]
+    pools = [torch.tensor(indices, dtype=torch.long)[labels == d].tolist() for d in digits]
+    counts = get_epoch_counts([stage.class_shares[d] for d in digits], examples_per_epoch)
+    return Subset(dataset, draw_epoch_indices(pools, counts))
+
+
+def get_class_shares(
+    stage_digits: list[list[int]],
+    stage_index: int,
+    protocol: TrainingProtocol,
+    new_class_share: float,
+    replay_decay: float,
+) -> dict[int, float]:
+    """The share of an epoch at `stage_index` that each seen digit takes, summing to 1.
+
+    The digits the stage introduces split `new_class_share` evenly, and all earlier digits split
+    the rest.
+    Stage 0 has no earlier digits, so its new digits take everything.
+    `mostly_new` splits the old share evenly over the old digits (balanced per class).
+    `spaced_new` gives an old digit introduced `a` stages ago the weight `replay_decay**(a - 1)`,
+    normalised over the old digits, so older digits appear less often.
+
+    Raises:
+        ValueError: if `protocol` has no shares, `new_class_share` is not in (0, 1], or
+            `replay_decay` is not in (0, 1).
+    """
+    if protocol not in SHARE_PROTOCOLS:
+        raise ValueError(f"{protocol!r} has no class shares")
+    if not 0.0 < new_class_share <= 1.0:
+        raise ValueError(f"new_class_share must be in (0, 1], got {new_class_share}")
+    if not 0.0 < replay_decay < 1.0:
+        raise ValueError(f"replay_decay must be in (0, 1), got {replay_decay}")
+    new = stage_digits[stage_index]
+    if stage_index == 0:
+        return {d: 1 / len(new) for d in new}
+    shares = {d: new_class_share / len(new) for d in new}
+    old_weights = {
+        d: 1.0 if protocol == "mostly_new" else replay_decay ** (stage_index - j - 1)
+        for j in range(stage_index)
+        for d in stage_digits[j]
+    }
+    total = sum(old_weights.values())
+    for d, weight in old_weights.items():
+        shares[d] = (1.0 - new_class_share) * weight / total
+    return shares
+
+
+def apply_class_shares(
+    stages: list[Stage],
+    protocol: TrainingProtocol,
+    new_class_share: float,
+    replay_decay: float,
+) -> list[Stage]:
+    """The `mostly_new` / `spaced_new` stages: cumulative training data, epochs drawn by shares.
+
+    The training subsets and test data stay as they are, so evaluation and bookkeeping are
+    unchanged; only each stage's `class_shares` is set, see `get_class_shares`.
+    """
+    stage_digits = get_stage_digits(stages)
+    return [
+        replace(
+            stage,
+            class_shares=get_class_shares(
+                stage_digits, stage.index, protocol, new_class_share, replay_decay
+            ),
+        )
+        for stage in stages
+    ]

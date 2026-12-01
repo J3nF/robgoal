@@ -41,6 +41,14 @@ bookkeeping are unchanged. `experiment_jobs.get_seed_stages` applies it after th
 order is drawn and before `train_fraction` subsampling. Run names get a `_single_class` suffix, and
 the protocol is stored in the run file's `meta["config"]` and in the lab-book entry.
 
+### Mixed protocols: `mostly_new` and `spaced_new`
+
+Two more values of `RunConfig.protocol` (CLI `--protocol`) sit between cumulative and single-class training.
+Both keep the cumulative training subset and need `examples_per_epoch`, because the classes take fixed shares of each epoch.
+`data.get_class_shares` computes the shares (`new_class_share`, and for `spaced_new` the age weights `replay_decay**(a-1)`), `data.apply_class_shares` stores them in `Stage.class_shares`, and `data.draw_epoch` draws the epoch with largest-remainder counts.
+`experiment_jobs.check_protocol` refuses a missing epoch length, and `plan_jobs` calls it before any launch directory exists.
+The shares, their tables for ages 1 to 9, and the epoch rule are in `docs/epoch-length-and-protocols.md`.
+
 ## Core module: `autapse.py`
 
 One class, `AutapticLayer`, covering 2 ai2 variants × 2 activation schemes,

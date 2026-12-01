@@ -6,12 +6,11 @@ from datetime import UTC, datetime
 
 import pytest
 import torch
-from fakes import make_config
+from fakes import make_config, make_digit_stages
 from torch import nn
 
 from lib import run_experiments
 from lib.data import (
-    build_stages,
     draw_epoch,
     draw_epoch_indices,
     get_epoch_counts,
@@ -22,25 +21,7 @@ from lib.run_store import GitInfo, LaunchSpec, _format_lab_book_entry
 from lib.train import run_incremental_training
 
 CPU = torch.device("cpu")
-PER_CLASS = 30
 BATCH_SIZE = 8
-
-
-class _Data:
-    """`PER_CLASS` examples for each of 10 digits; the input is the label, so a model can learn."""
-
-    def __init__(self) -> None:
-        self.targets = torch.tensor([digit for digit in range(10) for _ in range(PER_CLASS)])
-
-    def __len__(self) -> int:
-        return len(self.targets)
-
-    def __getitem__(self, index: int) -> tuple[torch.Tensor, int]:
-        return torch.ones(1) * int(self.targets[index]), int(self.targets[index])
-
-
-def _stages(num_stages: int = 3):
-    return build_stages(_Data(), _Data(), stage_digits=[[k] for k in range(num_stages)])
 
 
 def _batches_per_epoch(examples_per_epoch: int | None, seed: int = 0) -> list[int]:
@@ -53,7 +34,7 @@ def _batches_per_epoch(examples_per_epoch: int | None, seed: int = 0) -> list[in
 
     run_incremental_training(
         nn.Linear(1, 10),
-        _stages(),
+        make_digit_stages(),
         CPU,
         epochs_per_stage=2,
         batch_size=BATCH_SIZE,
@@ -127,7 +108,7 @@ def test_draw_from_an_empty_pool_is_refused_unless_its_count_is_zero() -> None:
 
 
 def test_draw_is_deterministic_per_seed_and_fresh_per_epoch() -> None:
-    stage = _stages()[2]
+    stage = make_digit_stages()[2]
 
     torch.manual_seed(5)
     first = [draw_epoch(stage, 20).indices for _ in range(2)]
@@ -155,7 +136,12 @@ def test_training_is_deterministic_per_seed() -> None:
         torch.manual_seed(seed)
         model = nn.Linear(1, 10)
         run_incremental_training(
-            model, _stages(), CPU, epochs_per_stage=2, batch_size=BATCH_SIZE, examples_per_epoch=20
+            model,
+            make_digit_stages(),
+            CPU,
+            epochs_per_stage=2,
+            batch_size=BATCH_SIZE,
+            examples_per_epoch=20,
         )
         return model.weight.detach().clone()
 

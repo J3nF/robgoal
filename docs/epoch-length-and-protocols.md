@@ -1,7 +1,7 @@
 # Epoch Length, Training Protocols, and the Leakage Grid
 
-Status: the epoch rule is implemented.
-The new protocols and the leakage grid are added by later commits and described in later sections.
+Status: the epoch rule and the two new protocols are implemented.
+The leakage grid is added by a later commit.
 
 ## Notation
 
@@ -9,6 +9,9 @@ The new protocols and the leakage grid are added by later commits and described 
 - $k_s$: number of classes seen at stage $s$.
 - $n_\text{ep}$: examples per epoch (`examples_per_epoch`).
 - $B$: batch size (`batch_size`, default 128).
+- $q$: share of an epoch taken by the classes a stage introduces (`new_class_share`, default 0.8).
+- $r$: replay decay of `spaced_new` (`replay_decay`, default 0.5).
+- $a$: age of an old class at stage $s$, the number of stages since it was introduced.
 
 ## Why Epochs Had to Change
 
@@ -50,3 +53,61 @@ Fixed epoch length does not answer it.
 Under the uniform draw the newest class receives about $n_\text{ep} / k_s$ examples per epoch, so the confound is the same per step as before.
 Per epoch it is worse than the legacy rule, where the newest class saw all of its roughly 6000 examples in every epoch whatever the stage.
 Protocols that fix the newest class's share, described below once implemented, remove the confound for the stages after the first.
+
+## Between Cumulative and Single-Class Training
+
+The cumulative protocol forgets little but shows the newest class only $1/k_s$ of the time, and the single-class protocol shows only the newest class and forgets everything else.
+The two new protocols sit between them: every epoch has $n_\text{ep}$ examples, and the stage's data is the cumulative subset, but the classes take fixed shares of each epoch.
+Both protocols need an integer `--examples-per-epoch`, because shares of an epoch are meaningless for the legacy pass, and the launcher refuses `full_pass` for them before it creates a launch.
+
+In `mostly_new`, the classes a stage introduces take the share $q$ of every epoch, split evenly among them, and all older classes split $1 - q$ evenly (balanced per class).
+Stage 0 has no older classes, so its new classes take everything.
+The shares are computed by `data.get_class_shares`, applied to the stages by `data.apply_class_shares`, and the epoch is drawn by `data.draw_epoch`, which rounds the counts with largest remainders.
+At $n_\text{ep} = 6000$ and $q = 0.8$, a stage after the first shows its new class 4800 times and splits 1200 examples over the older classes.
+A class whose pool is smaller than its count is drawn with replacement.
+
+In `spaced_new`, the older classes' share $1 - q$ is split by age.
+An old class of age $a$ gets the weight $r^{a-1}$, normalised over the old classes, so the budget stays $1 - q$ and older classes appear less often.
+The researcher chose this geometric rule with $r = 0.5$ over the Leitner alternative below.
+The Leitner rule replays a class only at stages whose age is 1, 2, 4, or 8, and splits the old budget evenly over the classes due at that stage.
+It is not implemented.
+
+Both rules are shown below for the default $q = 0.8$ with one class per stage.
+Each cell is the percentage of an epoch that one old class of that age takes at that stage (the stage number is $s$, so stage $s$ has the ages 1 to $s$), and the column "New" is the newest class.
+The cells are computed from the formulas above, not measured.
+
+Geometric rule, $r = 0.5$ (implemented as `spaced_new`):
+
+| Stage | New | Age 1 | Age 2 | Age 3 | Age 4 | Age 5 | Age 6 | Age 7 | Age 8 | Age 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 80.00 | 20.00 | - | - | - | - | - | - | - | - |
+| 2 | 80.00 | 13.33 | 6.67 | - | - | - | - | - | - | - |
+| 3 | 80.00 | 11.43 | 5.71 | 2.86 | - | - | - | - | - | - |
+| 4 | 80.00 | 10.67 | 5.33 | 2.67 | 1.33 | - | - | - | - | - |
+| 5 | 80.00 | 10.32 | 5.16 | 2.58 | 1.29 | 0.65 | - | - | - | - |
+| 6 | 80.00 | 10.16 | 5.08 | 2.54 | 1.27 | 0.63 | 0.32 | - | - | - |
+| 7 | 80.00 | 10.08 | 5.04 | 2.52 | 1.26 | 0.63 | 0.31 | 0.16 | - | - |
+| 8 | 80.00 | 10.04 | 5.02 | 2.51 | 1.25 | 0.63 | 0.31 | 0.16 | 0.08 | - |
+| 9 | 80.00 | 10.02 | 5.01 | 2.50 | 1.25 | 0.63 | 0.31 | 0.16 | 0.08 | 0.04 |
+
+Leitner rule (not implemented):
+
+| Stage | New | Age 1 | Age 2 | Age 3 | Age 4 | Age 5 | Age 6 | Age 7 | Age 8 | Age 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 80.00 | 20.00 | - | - | - | - | - | - | - | - |
+| 2 | 80.00 | 10.00 | 10.00 | - | - | - | - | - | - | - |
+| 3 | 80.00 | 10.00 | 10.00 | 0.00 | - | - | - | - | - | - |
+| 4 | 80.00 | 6.67 | 6.67 | 0.00 | 6.67 | - | - | - | - | - |
+| 5 | 80.00 | 6.67 | 6.67 | 0.00 | 6.67 | 0.00 | - | - | - | - |
+| 6 | 80.00 | 6.67 | 6.67 | 0.00 | 6.67 | 0.00 | 0.00 | - | - | - |
+| 7 | 80.00 | 6.67 | 6.67 | 0.00 | 6.67 | 0.00 | 0.00 | 0.00 | - | - |
+| 8 | 80.00 | 5.00 | 5.00 | 0.00 | 5.00 | 0.00 | 0.00 | 0.00 | 5.00 | - |
+| 9 | 80.00 | 5.00 | 5.00 | 0.00 | 5.00 | 0.00 | 0.00 | 0.00 | 5.00 | 0.00 |
+
+Under the geometric rule the oldest class of stage 9 receives 0.04 % of 6000, about 2.3 examples per epoch, so its count depends on the rounding rule.
+Under the Leitner rule a class at age 3 or 5 to 7 receives nothing at all, so it is forgotten between its replays.
+The geometric rule keeps every old class in every epoch, but with very small counts for the oldest classes.
+
+For the adaptive specification, both protocols fix the newest class's share per epoch for stages after the first, so the newest class receives $q \, n_\text{ep}$ examples per unit of training at every such stage, whatever $k_s$ is.
+The $1/k_s$ confound of the cumulative protocol therefore does not arise.
+The newest class is however over-represented in training compared with the validation set, which raises the fraction of inputs the network labels as the newest class, so the pass condition on $\mathrm{F1}$ in that specification starts from a different base rate.
