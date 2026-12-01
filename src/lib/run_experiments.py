@@ -13,7 +13,7 @@ import multiprocessing
 import random
 import shlex
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -46,6 +46,7 @@ __all__ = [
     "LaunchRequest",
     "execute_jobs",
     "main",
+    "parse_command_line",
     "plan_jobs",
     "run_launch",
     "run_size_scan",
@@ -519,7 +520,7 @@ def _build_scan_configs(args: argparse.Namespace) -> list[RunConfig]:
     return SCAN_BUILDERS[args.scan]()
 
 
-def _parse_args() -> argparse.Namespace:
+def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--scan",
@@ -639,16 +640,22 @@ def _parse_args() -> argparse.Namespace:
         parser.add_argument(
             flag, required=True, help=f"Required lab-book text: {what}. Copied verbatim."
         )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
-def _cli() -> int:
-    """Parses the command line, launches, and returns the process exit code.
+def parse_command_line(
+    argv: Sequence[str], command: str | None = None
+) -> tuple[list[RunConfig], LaunchRequest, str]:
+    """The configs, request and scan name that command-line arguments `argv` launch.
 
-    Exit 0: all runs written and logged. 1: a job failed twice, or MLflow logging failed (the
-    `.h5` results of everything that finished are kept). 2: refused before starting.
+    Lets a script plan a launch (for example with `plan_jobs`) without starting it.
+    `command` is the text recorded in the lab book; the default is the arguments joined as typed.
+
+    Raises:
+        ValueError: if the 'incremental' scan is chosen without `--width`.
+        SystemExit: if the arguments are invalid (argparse's behaviour).
     """
-    args = _parse_args()
+    args = _parse_args(argv)
     request = LaunchRequest(
         goal=args.goal,
         method=args.method,
@@ -659,7 +666,7 @@ def _cli() -> int:
         classes_per_stage=args.classes_per_stage,
         workers=args.workers,
         use_mlflow=not args.no_mlflow,
-        command="python " + shlex.join(sys.argv),
+        command="python " + shlex.join(argv) if command is None else command,
         epochs_per_stage=args.epochs_per_stage,
         train_fraction=args.train_fraction,
         split_seeds=args.split_seeds,
@@ -669,9 +676,20 @@ def _cli() -> int:
         replay_decay=args.replay_decay,
         seeds=None if args.seeds is None else tuple(args.seeds),
     )
+    return _build_scan_configs(args), request, args.scan
+
+
+def _cli() -> int:
+    """Parses the command line, launches, and returns the process exit code.
+
+    Exit 0: all runs written and logged. 1: a job failed twice, or MLflow logging failed (the
+    `.h5` results of everything that finished are kept). 2: refused before starting.
+    """
     try:
-        configs = _build_scan_configs(args)
-        run_launch(configs, request, args.scan, LaunchEnv())
+        configs, request, scan = parse_command_line(
+            sys.argv[1:], command="python " + shlex.join(sys.argv)
+        )
+        run_launch(configs, request, scan, LaunchEnv())
     except (ValueError, DirtyTreeError, LaunchExistsError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
