@@ -70,5 +70,6 @@ dev = [
 line-length = 100
 
 [tool.ruff.lint.per-file-ignores]
-# Launch scripts start with their lab-book date, so they are not importable module names.
+# Launch scripts start with their lab-book date (or `undated`), so they are not module names.
 "src/runs/20*.py" = ["N999"]
+"src/runs/undated-*.py" = ["N999"]

@@ -18,6 +18,7 @@ import re
 import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,6 @@ from lib.activity_recording import pool_moments
 from lib.incremental_scan import matched_channels
 from lib.run_store import RunFile
 from plot_utils import plotting_utils as pu
-from utils.leakage_search import GRID, best_neighbour_pair, keep_half
 
 __all__ = [
     "NETWORKS",
@@ -472,14 +472,34 @@ def plot_inhibition_correlation(
     return fig
 
 
+# The 2026-11-24 study searched this grid with the rules below, and `utils.leakage_search` has
+# since moved to the open interval (0, 1), so the study's figures keep frozen copies.
+# 0.99 stood in for 1, because `LeakyLayer` requires decay < 1.
+STUDY_GRID = (0.0, 0.25, 0.5, 0.75, 0.99)
+
+
+def _best_neighbour_pair(grid: tuple[float, ...], means: dict[float, float]) -> tuple[float, float]:
+    """The adjacent grid values with the highest summed mean accuracy (the first on ties)."""
+    sums = [means[lo] + means[hi] for lo, hi in pairwise(grid)]
+    index = sums.index(max(sums))
+    return grid[index], grid[index + 1]
+
+
+def _keep_half(lo: float, hi: float, mid: float, means: dict[float, float]) -> tuple[float, float]:
+    """The half of `(lo, hi)` whose endpoints have the higher summed mean accuracy (lower on ties)."""
+    if means[lo] + means[mid] >= means[mid] + means[hi]:
+        return lo, mid
+    return mid, hi
+
+
 def get_search_sequence(evaluated: dict[float, float], steps: int) -> list[float]:
     """The bisection midpoints in the order the driver evaluated them, rebuilt from the means.
 
     Raises:
         ValueError: if a rebuilt midpoint was not evaluated (the summary does not fit the driver).
     """
-    means = {decay: evaluated[decay] for decay in GRID}
-    lo, hi = best_neighbour_pair(GRID, means)
+    means = {decay: evaluated[decay] for decay in STUDY_GRID}
+    lo, hi = _best_neighbour_pair(STUDY_GRID, means)
     sequence = []
     for _ in range(steps):
         mid = (lo + hi) / 2
@@ -487,7 +507,7 @@ def get_search_sequence(evaluated: dict[float, float], steps: int) -> list[float
             raise ValueError(f"Bisection midpoint {mid} is missing from the evaluated decays.")
         means[mid] = evaluated[mid]
         sequence.append(mid)
-        lo, hi = keep_half(lo, hi, mid, means)
+        lo, hi = _keep_half(lo, hi, mid, means)
     return sequence
 
 

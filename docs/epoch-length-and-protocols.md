@@ -1,7 +1,7 @@
 # Epoch Length, Training Protocols, and the Leakage Grid
 
 Status: the epoch rule and the two new protocols are implemented.
-The leakage grid is added by a later commit.
+The leakage grid is implemented, and no launch has used it yet.
 
 ## Notation
 
@@ -111,3 +111,28 @@ The geometric rule keeps every old class in every epoch, but with very small cou
 For the adaptive specification, both protocols fix the newest class's share per epoch for stages after the first, so the newest class receives $q \, n_\text{ep}$ examples per unit of training at every such stage, whatever $k_s$ is.
 The $1/k_s$ confound of the cumulative protocol therefore does not arise.
 The newest class is however over-represented in training compared with the validation set, which raises the fraction of inputs the network labels as the newest class, so the pass condition on $\mathrm{F1}$ in that specification starts from a different base rate.
+
+## The Leakage Grid
+
+The leaky layer forgets at a rate set by its decay, and the old grid `(0.0, 0.25, 0.5, 0.75, 0.99)` put two points at the ends of the range.
+Decay 0 does not mean "no forgetting": the inhibition is $I_i = a_{i-1}$, a memory of exactly one sample.
+Decay 1 is forbidden, since it would freeze $I$ at 0 and switch ai2 off, and values near 1 give a slow running average with a memory of about $1/(1-\text{decay})$ samples.
+The old comment that 0.99 stood in for 1 was therefore misleading, because 0.99 remembers about 100 samples and does not switch ai2 off.
+
+The researcher asked for values strictly inside (0, 1), with values equally spaced in how many samples they remember, and with 0.99 included.
+Equal spacing in memory length $m = 1/(1-\text{decay})$ needs a lower end and a point count, which the researcher did not state.
+Memory 1 is decay 0, so the lowest interior choice with a round number is $m = 2$, which is decay 0.5.
+The grid therefore has five points from $m = 2$ to $m = 100$ (Proposed (agent decision, unconfirmed)).
+
+| Memory $m$ | Decay |
+| --- | --- |
+| 2 | 0.5 |
+| 26.5 | 0.96226 |
+| 51 | 0.98039 |
+| 75.5 | 0.98675 |
+| 100 | 0.99 |
+
+Equal spacing in memory is not a spacing of the decay: four of the five points lie above 0.96, and only one covers short memories.
+The bisection takes midpoints in memory length as well, so it stays consistent with the grid.
+The search functions refuse any value outside (0, 1).
+The 2026-11-24 launches keep their old grid in a frozen driver, and their study figures keep frozen copies of the old rules.

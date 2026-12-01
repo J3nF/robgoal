@@ -13,6 +13,7 @@ from runs.recorded import REPO, count_planned_runs
 RUNS = REPO / "src" / "runs"
 LAB_BOOK = REPO / "docs" / "lab-book.md"
 DRIVER = RUNS / "2026-11-24-single_class_learning-all_launches.py"
+NEW_DRIVER = RUNS / "undated-leakage_open_interval-grid.py"
 RECONSTRUCTIONS = sorted(p for p in RUNS.glob("20*.py") if p != DRIVER)
 PINNED = ["--examples-per-epoch", "full_pass"]
 
@@ -92,3 +93,23 @@ def test_driver_counts_its_launches_by_construction() -> None:
 
 def test_driver_pins_the_legacy_epoch_rule() -> None:
     assert '"--examples-per-epoch",\n        "full_pass"' in DRIVER.read_text()
+
+
+def test_new_driver_counts_its_launches_by_construction_and_stays_in_the_open_interval() -> None:
+    module = _load(NEW_DRIVER)
+    seeds = len(module.SEEDS)
+    models = 4
+
+    planned = [len(module.GRID) * seeds, *[seeds] * module.BISECTION_STEPS]
+    planned += [models * seeds] * (2 * len(module.WIDTHS))
+
+    assert len(planned) == 14
+    assert sum(planned) == 210  # the figure in the script's docstring
+    assert all(0.0 < decay < 1.0 for decay in module.GRID)
+    assert module.EXAMPLES_PER_EPOCH == "6000"
+    assert "full_pass" not in NEW_DRIVER.read_text().split('"""')[2]
+    assert "0.0, 0.25" not in NEW_DRIVER.read_text()  # no frozen copy of the old grid
+
+
+def test_new_driver_is_not_in_the_lab_book_yet() -> None:
+    assert not any("open_interval" in entry for entry in _entries())
