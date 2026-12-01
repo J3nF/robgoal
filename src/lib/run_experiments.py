@@ -51,6 +51,10 @@ __all__ = [
 ]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+# The command-line value of `--examples-per-epoch` for the legacy rule: one pass over the stage.
+LEGACY_EPOCH = "full_pass"
+# Epoch length of new launches, about one MNIST class (the single-class protocol's epoch).
+DEFAULT_EXAMPLES_PER_EPOCH = 6000
 # Set number of seed replicates per config for variance estimates to default 1.
 NUM_SEEDS = 1
 RESULTS_DIR = REPO_ROOT / "results"
@@ -111,6 +115,7 @@ class LaunchRequest:
     split_seeds: bool = False
     protocol: TrainingProtocol = "cumulative"
     seeds: tuple[int, ...] | None = None
+    examples_per_epoch: int | None = None
 
 
 def main(
@@ -280,6 +285,7 @@ def plan_jobs(
             shuffle_class_order=request.dataset == "mixed",
             train_fraction=request.train_fraction,
             protocol=request.protocol,
+            examples_per_epoch=request.examples_per_epoch,
         )
         if request.epochs_per_stage is not None:
             full = dataclasses.replace(full, epochs_per_stage=request.epochs_per_stage)
@@ -313,6 +319,9 @@ def _make_spec(request: LaunchRequest, scan: str, planned_runs: int) -> LaunchSp
         workers=request.workers,
         use_mlflow=request.use_mlflow,
         protocol=request.protocol,
+        examples_per_epoch=(
+            LEGACY_EPOCH if request.examples_per_epoch is None else str(request.examples_per_epoch)
+        ),
     )
 
 
@@ -446,6 +455,18 @@ def _positive_int(text: str) -> int:
     return value
 
 
+def _epoch_length(text: str) -> int | None:
+    """The `--examples-per-epoch` value: a positive integer, or `full_pass` for the legacy rule."""
+    if text == LEGACY_EPOCH:
+        return None
+    try:
+        return _positive_int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"must be a positive integer or {LEGACY_EPOCH!r}, got {text!r}"
+        ) from None
+
+
 def _fraction(text: str) -> float:
     value = float(text)
     if not 0.0 < value <= 1.0:
@@ -523,6 +544,14 @@ def _parse_args() -> argparse.Namespace:
         help="Override every config's epochs per stage (coarse runs use 1).",
     )
     parser.add_argument(
+        "--examples-per-epoch",
+        type=_epoch_length,
+        default=DEFAULT_EXAMPLES_PER_EPOCH,
+        help="Every epoch of every stage shows this many examples, drawn afresh from the stage's "
+        f"training subset (default {DEFAULT_EXAMPLES_PER_EPOCH}). '{LEGACY_EPOCH}' is the old "
+        "rule: one pass over all examples of the stage, so epochs grow with the stage.",
+    )
+    parser.add_argument(
         "--train-fraction",
         type=_fraction,
         default=1.0,
@@ -592,6 +621,7 @@ def _cli() -> int:
         train_fraction=args.train_fraction,
         split_seeds=args.split_seeds,
         protocol=args.protocol,
+        examples_per_epoch=args.examples_per_epoch,
         seeds=None if args.seeds is None else tuple(args.seeds),
     )
     try:

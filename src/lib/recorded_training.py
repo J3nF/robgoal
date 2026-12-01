@@ -111,6 +111,7 @@ def train_and_record(
             epochs_per_stage=config.epochs_per_stage,
             lr=config.lr,
             batch_size=config.batch_size,
+            examples_per_epoch=config.examples_per_epoch,
             on_epoch_end=_chain_epoch(
                 _chain_epoch(
                     _make_epoch_recorder(model, record, config.capture_y_self_per_epoch),

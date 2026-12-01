@@ -112,6 +112,8 @@ class LaunchSpec:
         workers: Parallel worker processes, `None` if not applicable.
         use_mlflow: Whether live MLflow tracking is on, `None` if not applicable.
         protocol: Training protocol ("cumulative" or "single_class"), `None` if not applicable.
+        examples_per_epoch: Epoch length of every run ("full_pass" for the legacy rule of one
+            pass over the stage), `None` if not applicable.
     """
 
     goal: str
@@ -127,6 +129,7 @@ class LaunchSpec:
     workers: int | None = None
     use_mlflow: bool | None = None
     protocol: str | None = None
+    examples_per_epoch: str | None = None
 
     def validate(self) -> None:
         """Raises `ValueError` naming the flag if a required text field is missing or blank."""
@@ -470,6 +473,7 @@ def _format_lab_book_entry(
         ("Seeds", spec.seeds_mode),
         ("Initial classes / classes per stage", split),
         ("Protocol", spec.protocol),
+        ("Examples per epoch", spec.examples_per_epoch),
         ("Workers", spec.workers),
         ("MLflow", None if spec.use_mlflow is None else ("on" if spec.use_mlflow else "off")),
         ("Results", f"`results/{launch_id}/`"),

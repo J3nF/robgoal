@@ -20,6 +20,10 @@ Further flags on every command below:
   retried once; at the end, still-failed jobs are listed and the exit code is
   1 (finished runs are kept). Exit code 2 = refused before starting (bad arguments, dirty
   tree, existing launch directory).
+- `--examples-per-epoch N|full_pass` (default 6000): every epoch of every stage shows N
+  examples, drawn afresh from the stage's training subset. `full_pass` is the old rule (one pass
+  over all examples of the stage, so epochs grow with the stage); pin it to reproduce launches
+  made before this option existed. See `docs/epoch-length-and-protocols.md`.
 - `--no-mlflow`: do not import or configure MLflow (it is only a live viewer;
   the `.h5` files are the record). An MLflow error never loses results but is
   reported at the end with exit code 1.

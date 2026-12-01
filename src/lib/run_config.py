@@ -55,6 +55,10 @@ class RunConfig:
         num_classes: Output width of the model; 20 for the mixed dataset.
         protocol: "cumulative" trains every stage on all classes seen so far; "single_class"
             trains it on the classes that stage introduces only, with no replay.
+        examples_per_epoch: Every epoch of every stage shows this many examples, drawn afresh
+            from the stage's training subset (uniformly over examples, with replacement only when
+            the subset is smaller). `None` is the legacy rule: one pass over the whole subset, so
+            epochs grow with the stage. See `data.draw_epoch_indices`.
     """
 
     name: str
@@ -81,6 +85,7 @@ class RunConfig:
     shuffle_class_order: bool = False
     num_classes: int = 10
     protocol: TrainingProtocol = "cumulative"
+    examples_per_epoch: int | None = None
 
 
 @dataclass(frozen=True)

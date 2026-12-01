@@ -3,6 +3,7 @@ data protocol"."""
 
 import random
 import ssl
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, Protocol, cast
 
@@ -287,3 +288,67 @@ def get_stage_digits(stages: list[Stage]) -> list[list[int]]:
         stage_digits.append(sorted(stage.digits_seen - seen))
         seen = stage.digits_seen
     return stage_digits
+
+
+def get_epoch_counts(shares: Sequence[float], total: int) -> list[int]:
+    """Splits `total` examples over groups with the given `shares` (largest-remainder rounding).
+
+    The counts sum to exactly `total`; each is within one example of `share * total`, and ties go
+    to the earlier group.
+    The shares must be non-negative and sum to 1 up to rounding.
+
+    Raises:
+        ValueError: if `total` is negative, a share is negative, or the shares do not sum to 1.
+    """
+    if total < 0:
+        raise ValueError(f"total must be >= 0, got {total}")
+    if any(share < 0 for share in shares) or abs(sum(shares) - 1.0) > 1e-9:
+        raise ValueError(f"shares must be non-negative and sum to 1, got {list(shares)}")
+    exact = [share * total for share in shares]
+    counts = [int(value) for value in exact]
+    by_remainder = sorted(range(len(shares)), key=lambda i: (counts[i] - exact[i], i))
+    for i in by_remainder[: total - sum(counts)]:
+        counts[i] += 1
+    return counts
+
+
+def draw_epoch_indices(
+    pools: Sequence[Sequence[int]],
+    counts: Sequence[int],
+    generator: torch.Generator | None = None,
+) -> list[int]:
+    """One epoch's examples in training order: `counts[i]` examples drawn from `pools[i]`.
+
+    A pool with at least `counts[i]` examples is sampled without replacement (a fresh random
+    subset every call); a smaller pool is sampled with replacement, so duplicates occur.
+    The drawn indices are shuffled across pools.
+    `generator=None` uses the global torch generator, so `torch.manual_seed` fixes the draw.
+
+    Raises:
+        ValueError: if a pool is empty but its count is positive, or the lengths differ.
+    """
+    if len(pools) != len(counts):
+        raise ValueError(f"{len(pools)} pools but {len(counts)} counts")
+    drawn: list[int] = []
+    for pool, count in zip(pools, counts, strict=True):
+        if count == 0:
+            continue
+        if len(pool) == 0:
+            raise ValueError("Cannot draw examples from an empty pool.")
+        if len(pool) >= count:
+            picks = torch.randperm(len(pool), generator=generator)[:count]
+        else:
+            picks = torch.randint(len(pool), (count,), generator=generator)
+        drawn.extend(pool[i] for i in picks.tolist())
+    order = torch.randperm(len(drawn), generator=generator).tolist()
+    return [drawn[i] for i in order]
+
+
+def draw_epoch(stage: Stage, examples_per_epoch: int) -> Subset:
+    """The training data of one epoch of `stage`: `examples_per_epoch` examples of its subset.
+
+    Draws uniformly over the examples of `stage.train_subset` (proportional to class size), see
+    `draw_epoch_indices` for replacement and seeding.
+    """
+    indices = draw_epoch_indices([stage.train_subset.indices], [examples_per_epoch])
+    return Subset(stage.train_subset.dataset, indices)

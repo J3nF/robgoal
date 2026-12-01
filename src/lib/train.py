@@ -7,7 +7,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 
 from lib.autapse import reset_inhibition_state
-from lib.data import Stage
+from lib.data import Stage, draw_epoch
 from lib.metrics import evaluate_per_digit_accuracy
 
 
@@ -19,6 +19,7 @@ def run_incremental_training(
     epochs_per_stage: int = 5,
     lr: float = 0.1,
     batch_size: int = 128,
+    examples_per_epoch: int | None = None,
     on_epoch_end: Callable[[int, int, float], None] | None = None,
     on_stage_end: Callable[[int, dict[int, float]], None] | None = None,
     on_batch_end: Callable[[int, int, int], None] | None = None,
@@ -29,6 +30,10 @@ def run_incremental_training(
     "Experiment design".
 
     Args:
+        examples_per_epoch: Draw a fresh random sample of this many examples of the stage's
+            training subset for every epoch, so every epoch of every stage has the same length
+            (`ceil(examples_per_epoch / batch_size)` gradient steps).
+            `None` is the legacy rule: one shuffled pass over the whole training subset.
         on_epoch_end: Called after each epoch as
             `(stage_index, epoch_index, avg_train_loss)`, e.g. for live logging.
         on_stage_end: Called after each stage's eval as
@@ -47,8 +52,8 @@ def run_incremental_training(
     accuracy_by_stage = []
     for stage in stages:
         reset_inhibition_state(model)
-        loader = DataLoader(stage.train_subset, batch_size=batch_size, shuffle=True)
         for epoch_index in range(epochs_per_stage):
+            loader = _make_epoch_loader(stage, batch_size, examples_per_epoch)
             batch_callback = (
                 _bind_batch_index(on_batch_end, stage.index, epoch_index)
                 if on_batch_end is not None
@@ -64,6 +69,13 @@ def run_incremental_training(
         if on_stage_end is not None:
             on_stage_end(stage.index, per_digit_accuracy)
     return accuracy_by_stage
+
+
+def _make_epoch_loader(stage: Stage, batch_size: int, examples_per_epoch: int | None) -> DataLoader:
+    """The loader of one epoch: a shuffled pass over the stage, or a fixed-length random draw."""
+    if examples_per_epoch is None:
+        return DataLoader(stage.train_subset, batch_size=batch_size, shuffle=True)
+    return DataLoader(draw_epoch(stage, examples_per_epoch), batch_size=batch_size, shuffle=False)
 
 
 def _bind_batch_index(

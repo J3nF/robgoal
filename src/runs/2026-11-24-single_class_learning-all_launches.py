@@ -175,6 +175,8 @@ def _launch(state: dict[str, str], key: str, extra: list[str], goal: str, method
         *SEEDS,
         "--epochs-per-stage",
         "5",
+        "--examples-per-epoch",
+        "full_pass",
         "--split-seeds",
         "--workers",
         WORKERS,

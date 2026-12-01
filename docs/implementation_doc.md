@@ -81,7 +81,7 @@ read — a plain tensor attribute, not a parameter/buffer, so it's invisible to
 ## Training loop: `train.py`
 
 - `run_incremental_training(model, stages, device, *, epochs_per_stage=5, lr=1e-3,
-  batch_size=128, on_epoch_end=None, on_stage_end=None)`: trains `model`
+  batch_size=128, examples_per_epoch=None, on_epoch_end=None, on_stage_end=None)`: trains `model`
   through the stages in order (plain SGD, momentum 0, cross-entropy loss);
   returns one per-digit accuracy dict per stage (via
   `metrics.evaluate_per_digit_accuracy`), evaluated on the full test set right
@@ -89,6 +89,9 @@ read — a plain tensor attribute, not a parameter/buffer, so it's invisible to
   and `on_stage_end(stage_index, per_digit_accuracy)` are optional hooks for
   live-logging progress (see `logged_training.py`) — both default to `None`
   (no-op), so this function stays free of any logging-backend dependency.
+  With `examples_per_epoch=n` every epoch of every stage is a fresh random draw of `n` examples
+  of the stage's training subset (`data.draw_epoch`); `None` keeps the legacy shuffled pass over the
+  whole subset. The rule and its choices are in `docs/epoch-length-and-protocols.md`.
 - `train_one_epoch`: one forward/backward/step pass over a stage's
   `DataLoader`; returns the epoch's mean training loss, weighted by each
   batch's actual size (the last batch of a stage is generally partial).
