@@ -452,10 +452,12 @@ Environment: `WORKERS` (default 12), `UV_EXTRA` (default `cpu`), `SKIP_DONE` (de
 │   │   ├── weight_scan_data.py
 │   │   └── weight_scan_stats.py
 │   ├── plot_utils               # plotting helpers
+│   │   ├── network_plot.py
 │   │   └── plotting_utils.py
 │   ├── plots                    # scripts that write figures
 │   │   ├── pilot_width.py
 │   │   ├── plot_incremental.py
+│   │   ├── plot_network.py
 │   │   ├── plot_size_scan.py
 │   │   ├── plot_study.py
 │   │   └── plot_weight_scan.py
@@ -486,6 +488,18 @@ Imports are package imports, for example `from lib.data import Stage`.
 `pyproject.toml` declares a `uv_build` backend with these five module names, so `uv sync` installs the project in editable mode and puts `src/` on the path of every Python process, including spawned workers and scripts run as `uv run python src/lib/run_experiments.py`.
 `tests/` holds only actual test modules, not implementation code.
 Paths computed from `__file__` use `Path(__file__).resolve().parents[2]` to reach the repository root, and `tests/test_repo_paths.py` checks that each of them finds `pyproject.toml`.
+
+## Network plot: `plot_utils/network_plot.py`
+
+`plot_network(weights, activity_mean, activity_var, ax=None)` draws a trained network layer by layer (input, hidden layers, output) and returns the `Axes`.
+Disc area is proportional to a neuron's mean activity relative to the mean over all drawn neurons that have a recorded activity (the whole network).
+A neuron with exactly that mean gets the reference radius, and a neuron with zero activity is an outline, so it is not mistaken for a missing one.
+Colour (viridis, with a colour bar) is the squared coefficient of variation, the variance divided by the neuron's own squared mean, and it is 0 where the mean is 0.
+The activity comes from the `activity/train_mean` and `activity/train_var` arrays of a run file, whose hidden layers only are recorded, so the input and output neurons are grey outlines.
+An input wider than 16 is one labelled block, with one edge per hidden neuron whose width follows the norm of that neuron's incoming weights.
+Between neuron layers only the 60 strongest weights per layer are drawn, with width and opacity growing with |w| and negative weights dashed.
+The CNN control has no node-and-edge form, so it is not drawn.
+`plots/plot_network.py` trains a tiny leaky ai2 network and its FCNN control for a few hundred examples, without a launch, and writes `docs/figures/network_example.png`.
 
 ## Verification
 
