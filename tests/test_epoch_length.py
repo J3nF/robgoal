@@ -231,3 +231,20 @@ def test_legacy_default_trains_exactly_as_one_loader_per_stage_did() -> None:
     )
 
     assert torch.equal(model.weight.detach(), reference_weights(7))
+
+
+@pytest.mark.parametrize("function", ["main", "run_size_scan"])
+def test_python_launch_calls_default_to_the_command_line_epoch_length(
+    function: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[LaunchRequest] = []
+    monkeypatch.setattr(
+        run_experiments, "run_launch", lambda configs, request, scan, env: seen.append(request)
+    )
+    launch = getattr(run_experiments, function)
+
+    launch(goal="g", method="m", code_changes="c")
+    launch(goal="g", method="m", code_changes="c", examples_per_epoch=None)
+    launch(goal="g", method="m", code_changes="c", examples_per_epoch=300)
+
+    assert [r.examples_per_epoch for r in seen] == [6000, None, 300]

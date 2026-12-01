@@ -135,6 +135,7 @@ def main(
     use_mlflow: bool = True,
     command: str | None = None,
     env: LaunchEnv | None = None,
+    examples_per_epoch: int | None = DEFAULT_EXAMPLES_PER_EPOCH,
 ) -> None:
     """Launches every config in sweep.build_configs().
 
@@ -148,6 +149,8 @@ def main(
         use_mlflow: Live-log to MLflow as well.
         command: The command line to record; defaults to a description of this call.
         env: Paths and injectables, see `LaunchEnv`.
+        examples_per_epoch: Examples every epoch shows (default 6000, like the command line);
+            `None` is the legacy rule of one pass over the stage (`--examples-per-epoch full_pass`).
 
     Raises:
         LaunchError: some job failed twice or MLflow logging failed (results are kept).
@@ -171,6 +174,7 @@ def run_size_scan(
     env: LaunchEnv | None = None,
     hidden_sizes_scan: list[tuple[int, ...]] | None = None,
     channels_scan: list[tuple[int, int]] | None = None,
+    examples_per_epoch: int | None = DEFAULT_EXAMPLES_PER_EPOCH,
 ) -> None:
     """Launches the shrinking-network scan from size_scan.py.
 

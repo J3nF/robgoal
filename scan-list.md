@@ -13,8 +13,8 @@ launch writes `results/{launch_id}/{run_name}.h5`, one file per run, where
 `launch_id = YYYY-MM-DD-HH-mm_{git7}`. Two launches in the same minute on the
 same commit are refused.
 
-The Python calls below (`run_experiments.main` and `run_size_scan`) do not take an epoch length, so they keep the legacy `full_pass` rule, whereas the command line defaults to 6000 examples per epoch.
-Pass `--examples-per-epoch full_pass` on the command line to match them.
+The Python calls below (`run_experiments.main` and `run_size_scan`) take `examples_per_epoch` with the same default of 6000 as the command line.
+Pass `examples_per_epoch=None` there, or `--examples-per-epoch full_pass` on the command line, for the legacy rule of one pass over the stage.
 
 Further flags on every command below:
 
