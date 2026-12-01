@@ -412,13 +412,13 @@ The state is carried across batches and reset at stage starts.
 Long memory therefore means `decay` near 1, and not near 0.
 
 `utils/leakage_search.py` holds the search rules for the open interval (0, 1).
-`GRID` is equally spaced in memory length `1 / (1 - decay)` from 2 to 100 samples, which gives the decays 0.5, 0.96226, 0.98039, 0.98675 and 0.99, and it excludes 0 and 1.
+`GRID` is geometrically spaced in memory length `1 / (1 - decay)` from 2 to 100 samples, which gives the decays 0.5, 0.81197, 0.92929, 0.97341 and 0.99, and it excludes 0 and 1 and every memory shorter than 2 samples.
 `best_neighbour_pair` picks the adjacent grid values with the highest summed mean accuracy.
 `keep_half` is the bisection step: it keeps the half whose endpoints have the higher summed accuracy, and the shared midpoint cancels, so it follows the better of the two ends (the lower half on ties).
-Both refuse values outside (0, 1), and `get_midpoint` takes the midpoint in memory length, where the grid is spaced.
+Both refuse values outside (0, 1), and `get_midpoint` takes the midpoint in log memory length, where the grid is spaced.
 `src/runs/undated-leakage_open_interval-grid.py` is the driver for this grid.
 It has no lab-book entry yet, because it has not been launched.
-`src/runs/2026-11-24-single_class_learning-all_launches.py` is the frozen driver of the 2026-11-24 launches, with the old grid `(0.0, 0.25, 0.5, 0.75, 0.99)` and copies of the old rules inside it, and `plots/plot_study.py` keeps the same frozen copies to replay that study.
+`src/runs/2026-11-24-single_class_learning-all_launches.py` is the frozen driver of the 2026-11-24 launches, with the old grid `(0.0, 0.25, 0.5, 0.75, 0.99)` and copies of the old rules inside it, and `plots/plot_study.py` keeps the same frozen copies to replay that study, and replays a search of the open-interval driver with `utils.leakage_search` instead.
 A driver runs every launch through `lib/run_experiments.py` (grid, five bisection steps, then the main comparison for both protocols at widths 2, 4, 8, 12) with the five seeds of the 17 Nov launches.
 It keeps progress in a state file under `results/`, so a rerun skips finished launches, stops on a failed launch, waits 61 s between launches (same-minute launches on one commit are refused), and writes the search summary next to it.
 Environment: `WORKERS` (default 12), `UV_EXTRA` (default `cpu`), `SKIP_DONE` (default 1).
@@ -619,7 +619,8 @@ Choices the task left open:
   per width and pooled over widths, for both ai2 types together and each alone, because pooling
   two networks can create a correlation that neither has.
 - The bisection order is not stored in `leakage_search.json`, so the plot rebuilds it from the
-  grid means with frozen copies of the 2026-11-24 `best_neighbour_pair` and `keep_half`, and raises if a midpoint is missing.
+  grid means, and raises if a midpoint is missing.
+  It uses frozen copies of the 2026-11-24 rules when the summary contains that search's grid, and `utils.leakage_search` otherwise.
 - `scipy` became a direct dependency (it was already installed through mlflow) for the p-values.
 
 Tests: `tests/test_plot_study.py` on synthetic run files (arrays written directly, no training):

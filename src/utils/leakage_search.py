@@ -6,6 +6,7 @@ forbidden (it would freeze the inhibition at 0 and switch ai2 off), so the searc
 inside (0, 1).
 """
 
+import math
 from itertools import pairwise
 
 __all__ = [
@@ -29,9 +30,10 @@ def get_decay(memory: float) -> float:
     return 1.0 - 1.0 / memory
 
 
-# Equally spaced in memory length from 2 samples (decay 0.5) to 100 samples (decay 0.99).
-# Memory 1 would be decay 0, and no finite memory reaches decay 1.
-MEMORY_GRID = (2.0, 26.5, 51.0, 75.5, 100.0)
+# Geometrically spaced in memory length from 2 samples (decay 0.5) to 100 samples (decay 0.99), so
+# short and long memories are both covered; equal steps in memory would put four of five points
+# above decay 0.96. Memory 1 would be decay 0, and no finite memory reaches decay 1.
+MEMORY_GRID = tuple(2.0 * 50.0 ** (k / 4) for k in range(5))
 GRID = tuple(round(get_decay(memory), 5) for memory in MEMORY_GRID)
 
 
@@ -65,12 +67,12 @@ def keep_half(lo: float, hi: float, mid: float, means: dict[float, float]) -> tu
 
 
 def get_midpoint(lo: float, hi: float) -> float:
-    """The decay halfway between `lo` and `hi` in memory length, where the grid is spaced.
+    """The decay halfway between `lo` and `hi` in log memory length, where the grid is spaced.
 
     The midpoint in decay itself would sit far too close to the longer memory, because the
     memory `1 / (1 - decay)` grows steeply near 1.
     """
-    return get_decay((get_memory(lo) + get_memory(hi)) / 2)
+    return get_decay(math.sqrt(get_memory(lo) * get_memory(hi)))
 
 
 def _check_open_interval(*decays: float) -> None:

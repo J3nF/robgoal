@@ -21,10 +21,12 @@ def test_grid_is_strictly_inside_the_unit_interval_and_increasing() -> None:
     assert len(GRID) == 5
 
 
-def test_grid_is_equally_spaced_in_memory_length_and_ends_at_0_99() -> None:
-    steps = [b - a for a, b in pairwise(MEMORY_GRID)]
+def test_grid_is_geometric_in_memory_length_from_2_samples_to_0_99() -> None:
+    ratios = [b / a for a, b in pairwise(MEMORY_GRID)]
 
-    assert steps == pytest.approx([steps[0]] * len(steps))
+    assert ratios == pytest.approx([ratios[0]] * len(ratios))
+    assert MEMORY_GRID[0] == 2.0
+    assert all(m >= 2.0 for m in MEMORY_GRID)  # no memory shorter than 2 samples
     assert GRID[0] == 0.5
     assert GRID[-1] == 0.99
     assert [get_memory(decay) for decay in GRID] == pytest.approx(MEMORY_GRID, rel=1e-3)
@@ -36,10 +38,10 @@ def test_memory_and_decay_are_inverse() -> None:
     assert get_decay(get_memory(0.37)) == pytest.approx(0.37)
 
 
-def test_midpoint_is_halfway_in_memory_length() -> None:
+def test_midpoint_is_halfway_in_log_memory_length() -> None:
     mid = get_midpoint(0.5, 0.9)
 
-    assert get_memory(mid) == pytest.approx((2 + 10) / 2)
+    assert get_memory(mid) == pytest.approx((2 * 10) ** 0.5)
     assert 0.5 < mid < 0.9
 
 

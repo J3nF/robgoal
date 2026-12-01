@@ -14,6 +14,7 @@ from lib.run_config import RunConfig
 from lib.run_store import Launch, RunArray, write_run
 from plot_utils import plotting_utils as pu
 from plots import plot_study as ps
+from utils import leakage_search
 
 SEEDS = (11, 12, 13, 14, 15)
 
@@ -210,6 +211,49 @@ def test_search_sequence_rebuilds_midpoints() -> None:
     means.update({0.625: 0.45, 0.5625: 0.48, 0.53125: 0.49, 0.515625: 0.5, 0.5078125: 0.5})
     # Pair (0.5, 0.75): mid 0.625 (0.45) -> halves 0.5+0.45 >= 0.45+0.75? no: 0.95 vs 0.85, keep low.
     assert ps.get_search_sequence(means, 3) == [0.625, 0.5625, 0.53125]
+
+
+def _open_interval_means() -> tuple[dict[float, float], list[float]]:
+    """Means of the open-interval search: the best pair is (GRID[3], GRID[4]) and then bisected."""
+    means = dict(zip(leakage_search.GRID, (0.1, 0.3, 0.5, 0.6, 0.55), strict=True))
+    lo, hi = leakage_search.GRID[3], leakage_search.GRID[4]
+    midpoints = []
+    for _ in range(3):
+        mid = leakage_search.get_midpoint(lo, hi)
+        midpoints.append(mid)
+        means[mid] = 0.7
+        lo, hi = leakage_search.keep_half(lo, hi, mid, means)
+    return means, midpoints
+
+
+def test_search_sequence_replays_the_open_interval_search() -> None:
+    means, midpoints = _open_interval_means()
+
+    assert not ps.is_study_search(means)
+    assert ps.get_search_sequence(means, 3) == midpoints
+
+
+def test_search_sequence_of_the_open_interval_search_needs_its_midpoints() -> None:
+    means, _ = _open_interval_means()
+    del means[leakage_search.get_midpoint(leakage_search.GRID[3], leakage_search.GRID[4])]
+
+    with pytest.raises(ValueError, match="missing"):
+        ps.get_search_sequence(means, 1)
+
+
+def test_open_interval_leakage_figures() -> None:
+    means, _ = _open_interval_means()
+    summary = {
+        "best_decay": 0.97,
+        "evaluated": {
+            str(d): {"mean": m, "std": 0.01, "per_seed": [m] * 5} for d, m in means.items()
+        },
+    }
+
+    steps, decays = ps.plot_leakage_search(summary, steps=3)
+
+    assert steps.axes[0].get_xlim() == (1, 3)
+    assert decays.axes[0].get_xlabel() == "decay"
 
 
 def test_leakage_figures() -> None:

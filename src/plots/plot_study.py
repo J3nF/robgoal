@@ -32,6 +32,7 @@ from lib.activity_recording import pool_moments
 from lib.incremental_scan import matched_channels
 from lib.run_store import RunFile
 from plot_utils import plotting_utils as pu
+from utils import leakage_search
 
 __all__ = [
     "NETWORKS",
@@ -492,32 +493,43 @@ def _keep_half(lo: float, hi: float, mid: float, means: dict[float, float]) -> t
     return mid, hi
 
 
+def is_study_search(evaluated: dict[float, float]) -> bool:
+    """Whether `evaluated` comes from the 2026-11-24 search (its grid holds the decay 0)."""
+    return all(decay in evaluated for decay in STUDY_GRID)
+
+
 def get_search_sequence(evaluated: dict[float, float], steps: int) -> list[float]:
     """The bisection midpoints in the order the driver evaluated them, rebuilt from the means.
 
-    Only the 2026-11-24 search can be replayed: it used `STUDY_GRID` and midpoints in decay.
-    A summary of the open-interval driver (midpoints in memory length) raises `ValueError`.
+    The 2026-11-24 search (`is_study_search`) is replayed with its frozen grid and midpoints in
+    decay, any other search with `utils.leakage_search` (midpoints in log memory length).
 
     Raises:
+        KeyError: if a grid value is missing from `evaluated`.
         ValueError: if a rebuilt midpoint was not evaluated (the summary does not fit the driver).
     """
-    means = {decay: evaluated[decay] for decay in STUDY_GRID}
-    lo, hi = _best_neighbour_pair(STUDY_GRID, means)
+    study = is_study_search(evaluated)
+    grid = STUDY_GRID if study else leakage_search.GRID
+    best_pair = _best_neighbour_pair if study else leakage_search.best_neighbour_pair
+    keep_half = _keep_half if study else leakage_search.keep_half
+    means = {decay: evaluated[decay] for decay in grid}
+    lo, hi = best_pair(grid, means)
     sequence = []
     for _ in range(steps):
-        mid = (lo + hi) / 2
+        mid = (lo + hi) / 2 if study else leakage_search.get_midpoint(lo, hi)
         if mid not in evaluated:
             raise ValueError(f"Bisection midpoint {mid} is missing from the evaluated decays.")
         means[mid] = evaluated[mid]
         sequence.append(mid)
-        lo, hi = _keep_half(lo, hi, mid, means)
+        lo, hi = keep_half(lo, hi, mid, means)
     return sequence
 
 
 def plot_leakage_search(summary: dict[str, Any], steps: int = 5) -> tuple[Figure, Figure]:
     """(bisection step vs accuracy, every tested decay vs accuracy), seed std as error bars."""
     evaluated = {float(k): v for k, v in summary["evaluated"].items()}
-    sequence = get_search_sequence({d: v["mean"] for d, v in evaluated.items()}, steps)
+    means = {d: v["mean"] for d, v in evaluated.items()}
+    sequence = get_search_sequence(means, steps)
 
     fig_steps, ax = plt.subplots(figsize=(3.2, 2.4))
     ax.errorbar(
@@ -560,7 +572,7 @@ def plot_leakage_search(summary: dict[str, Any], steps: int = 5) -> tuple[Figure
         label=f"best {summary['best_decay']:.4g}",
     )
     ax.set_xlim(decays[0], decays[-1])
-    ax.set_xlabel("decay (0.99 stands in for 1)")
+    ax.set_xlabel("decay (0.99 stands in for 1)" if is_study_search(means) else "decay")
     ax.set_ylabel("final average accuracy")
     ax.set_title("Every tested decay (grid blue, bisection orange)", fontsize="small")
     ax.legend(fontsize="x-small")

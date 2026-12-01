@@ -120,20 +120,19 @@ Decay 0 does not mean "no forgetting": the inhibition is $I_i = a_{i-1}$, a memo
 Decay 1 is forbidden, since it would freeze $I$ at 0 and switch ai2 off, and values near 1 give a slow running average with a memory of about $1/(1-\text{decay})$ samples.
 The old comment that 0.99 stood in for 1 was therefore misleading, because 0.99 remembers about 100 samples and does not switch ai2 off.
 
-The researcher asked for values strictly inside (0, 1), with values equally spaced in how many samples they remember, and with 0.99 included.
-Equal spacing in memory length $m = 1/(1-\text{decay})$ needs a lower end and a point count, which the researcher did not state.
-Memory 1 is decay 0, so the lowest interior choice with a round number is $m = 2$, which is decay 0.5.
-The grid therefore has five points from $m = 2$ to $m = 100$ (Proposed (agent decision, unconfirmed)).
+The researcher asked for values strictly inside (0, 1), spaced by how many samples they remember, with 0.99 included, and with short memories covered as well.
+The researcher also set the lower end: no memory shorter than 2 samples, which is decay 0.5.
+Equal steps in memory length cover the short memories badly, because five equal steps from 2 to 100 samples give 2, 26.5, 51, 75.5, and 100, and so four of the five decays lie above 0.96.
+The grid therefore uses equal ratios between neighbouring memories, five points from $m = 2$ to $m = 100$ (Proposed (agent decision, unconfirmed)).
 
 | Memory $m$ | Decay |
 | --- | --- |
 | 2 | 0.5 |
-| 26.5 | 0.96226 |
-| 51 | 0.98039 |
-| 75.5 | 0.98675 |
+| 5.32 | 0.81197 |
+| 14.14 | 0.92929 |
+| 37.61 | 0.97341 |
 | 100 | 0.99 |
 
-Equal spacing in memory is not a spacing of the decay: four of the five points lie above 0.96, and only one covers short memories.
-The bisection takes midpoints in memory length as well, so it stays consistent with the grid.
+The bisection takes midpoints in log memory length as well, so it stays consistent with the grid.
 The search functions refuse any value outside (0, 1).
 The 2026-11-24 launches keep their old grid in a frozen driver, and their study figures keep frozen copies of the old rules.

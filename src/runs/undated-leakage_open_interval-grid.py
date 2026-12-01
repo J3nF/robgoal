@@ -5,8 +5,8 @@ It has no lab-book date or entry yet, because nobody has launched it: it was wri
 Its 14 launches are 1 grid launch, 5 bisection launches and 8 main-comparison launches, each with 5 seeds, so it plans 25 + 5 x 5 + 8 x 20 = 210 runs (counted by construction in `tests/test_runs_scripts.py`).
 The 2026-11-24 script `2026-11-24-single_class_learning-all_launches.py` stays as it was, with its grid, `best_neighbour_pair` and `keep_half` frozen inside it.
 
-The grid is `utils.leakage_search.GRID`, equally spaced in memory length `1 / (1 - decay)` from 2 to 100 samples, and it excludes decay 0 and 1.
-The bisection takes midpoints in memory length (`get_midpoint`).
+The grid is `utils.leakage_search.GRID`, geometrically spaced in memory length `1 / (1 - decay)` from 2 to 100 samples, and it excludes decay 0, decay 1, and memories shorter than 2 samples.
+The bisection takes midpoints in log memory length (`get_midpoint`).
 Every command passes `--examples-per-epoch 6000` explicitly, the fixed epoch length of new launches, so the epoch rule never depends on a default.
 
 Usage, from the repository root on a clean git tree (the lab book is exempt):
@@ -50,8 +50,8 @@ SEARCH_WIDTH = 12
 BISECTION_STEPS = 5
 EXAMPLES_PER_EPOCH = "6000"
 CODE_CHANGES = (
-    "Leakage search on the open interval (0, 1) with a grid equally spaced in memory length, "
-    "midpoints in memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver "
+    "Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, "
+    "midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver "
     "src/runs/undated-leakage_open_interval-grid.py."
 )
 
@@ -74,7 +74,7 @@ def main() -> int:
             "to find the best-neighbour pair for bisection."
         ),
         method=(
-            f"Leaky ai2, relu_sigmoid, decay in {list(GRID)} (equally spaced in memory length, "
+            f"Leaky ai2, relu_sigmoid, decay in {list(GRID)} (geometrically spaced in memory length, "
             f"strictly inside (0, 1)), W={SEARCH_WIDTH}, four equal hidden layers, mixed 20-class "
             "dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds."
         ),
@@ -92,7 +92,7 @@ def main() -> int:
             ["--width", str(SEARCH_WIDTH), "--models", "leaky", "--leaky-decays", repr(mid)],
             goal=(
                 f"Leakage search, bisection step {step} of {BISECTION_STEPS}: accuracy at the "
-                f"midpoint in memory length, decay {mid:.6f}, of [{lo}, {hi}]."
+                f"midpoint in log memory length, decay {mid:.6f}, of [{lo}, {hi}]."
             ),
             method=(
                 f"Leaky ai2, relu_sigmoid, decay {mid:.6f}, W={SEARCH_WIDTH}, mixed 20-class "
