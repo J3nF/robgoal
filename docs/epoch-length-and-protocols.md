@@ -52,7 +52,7 @@ The spec's open question is the share of the newest class per unit, which falls 
 Fixed epoch length does not answer it.
 Under the uniform draw the newest class receives about $n_\text{ep} / k_s$ examples per epoch, so the confound is the same per step as before.
 Per epoch it is worse than the legacy rule, where the newest class saw all of its roughly 6000 examples in every epoch whatever the stage.
-Protocols that fix the newest class's share, described below once implemented, remove the confound for the stages after the first.
+The protocols described below fix the newest class's share and remove the confound for the stages after the first.
 
 ## Between Cumulative and Single-Class Training
 
@@ -62,6 +62,7 @@ Both protocols need an integer `--examples-per-epoch`, because shares of an epoc
 
 In `mostly_new`, the classes a stage introduces take the share $q$ of every epoch, split evenly among them, and all older classes split $1 - q$ evenly (balanced per class).
 Stage 0 has no older classes, so its new classes take everything.
+The weight applies to each old class separately, so with several classes introduced in one stage (for example the 5 initial classes), each of them gets the full age weight and that stage takes a proportionally larger part of the old budget.
 The shares are computed by `data.get_class_shares`, applied to the stages by `data.apply_class_shares`, and the epoch is drawn by `data.draw_epoch`, which rounds the counts with largest remainders.
 At $n_\text{ep} = 6000$ and $q = 0.8$, a stage after the first shows its new class 4800 times and splits 1200 examples over the older classes.
 A class whose pool is smaller than its count is drawn with replacement.

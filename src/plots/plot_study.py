@@ -495,6 +495,9 @@ def _keep_half(lo: float, hi: float, mid: float, means: dict[float, float]) -> t
 def get_search_sequence(evaluated: dict[float, float], steps: int) -> list[float]:
     """The bisection midpoints in the order the driver evaluated them, rebuilt from the means.
 
+    Only the 2026-11-24 search can be replayed: it used `STUDY_GRID` and midpoints in decay.
+    A summary of the open-interval driver (midpoints in memory length) raises `ValueError`.
+
     Raises:
         ValueError: if a rebuilt midpoint was not evaluated (the summary does not fit the driver).
     """

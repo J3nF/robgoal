@@ -2,7 +2,7 @@
 
 Status: specification only.
 No code implements it yet.
-`src/lib/train.py` still trains every stage for a fixed `epochs_per_stage` (default 5, `src/lib/train.py:19` and `:51`).
+`src/lib/train.py` still trains every stage for a fixed `epochs_per_stage` (default 5, `src/lib/train.py:19` and `:55`).
 
 Every element in the summary table at the end carries an owner.
 "User decision" records a choice the researcher stated.
@@ -109,7 +109,7 @@ The recorded recall crossing in "What the Run Records" exists to separate the tw
 
 I wish the amount of data per epoch to be constant (user decision).
 The cumulative protocol violates this for epochs.
-`Stage.train_subset` holds every class seen so far (`src/lib/data.py:81-88`, `:186-196`), so an epoch at stage 20 of the 20-class mixed dataset contains about twenty times the data of an epoch at stage 1, assuming equal class sizes.
+`Stage.train_subset` holds every class seen so far (`src/lib/data.py:77-93`, `:191-202`), so an epoch at stage 20 of the 20-class mixed dataset contains about twenty times the data of an epoch at stage 1, assuming equal class sizes.
 Epochs to threshold, and $n_\text{extra}$ in epochs, would then not mean the same amount of learning at different stages.
 
 The unit $u$ in gradient steps is Proposed (agent decision, unconfirmed) as the way to meet the requirement.
@@ -126,7 +126,7 @@ Open question: should the clock count newest-class samples seen instead of gradi
 ## The Evaluation Data
 
 The stopping rule needs a validation split, because a threshold checked on the test set would let the test data decide how long each network trains.
-No validation split exists today: `src/lib/train.py:50` trains on `stage.train_subset` and `src/lib/train.py:62` evaluates on `stage.test_data`.
+No validation split exists today: `src/lib/train.py:77` builds the loader over `stage.train_subset` and `src/lib/train.py:67` evaluates on `stage.test_data`.
 The split below is Proposed (agent decision, unconfirmed), except that a validation split is required (user decision).
 
 1. **One split for the whole run:** Hold out a fraction of the base training dataset, chosen once as a per-example mask with a fixed seed derived from the run seed and stratified by class.
@@ -144,7 +144,7 @@ The split below is Proposed (agent decision, unconfirmed), except that a validat
    The leaky layer carries state across batches, so the batch composition changes the result.
 6. **Check mechanics:** A check runs under `torch.no_grad()` in eval mode and resets only the eval inhibition slot with `reset_state(training=False)`.
    It must restore train mode afterwards.
-   `src/lib/train.py:100` calls `model.train()` once per epoch, `src/lib/metrics.py:32` calls `model.eval()` and does not restore it, and the leaky layer picks its carried state by `self.training` (`src/lib/autapse.py:223` and `:230`).
+   `src/lib/train.py:112` calls `model.train()` once per epoch, `src/lib/metrics.py:32` calls `model.eval()` and does not restore it, and the leaky layer picks its carried state by `self.training` (`src/lib/autapse.py:223` and `:230`).
    Without the restoration, every step after a mid-epoch check would run in eval mode until the next `model.train()` call, and it would read and write the eval slot in place of the training carry-over.
    The training slot is cleared at the start of each stage only, and a check must not clear it.
    A check also draws from the global random number generator when its data loader starts (PyTorch seeds each loader iterator from it), which would change later shuffle orders.
@@ -177,7 +177,7 @@ Old-class accuracy is undefined at stage 1, which has no old classes, and is log
 The step and check counters reset at the start of every stage (Proposed (agent decision, unconfirmed)).
 
 The rule is specified for one new class per stage, which is how the study launches ran (1 initial class, 1 class per stage).
-The code defaults differ: `initial_classes = 5` and `classes_per_stage = 1` (`src/lib/data.py:32`, `src/lib/run_config.py:65`).
+The code defaults differ: `initial_classes = 5` and `classes_per_stage = 1` (`src/lib/data.py:35`, `src/lib/run_config.py:77`).
 With several new classes in a stage, "newest-class F1" is undefined.
 Open question: should it be a macro average over the new classes, the minimum, or a separate rule?
 

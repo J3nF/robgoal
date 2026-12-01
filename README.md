@@ -42,7 +42,8 @@ uv sync --extra=cu130
 ## Running experiments
 
 The launcher moved from `src/run_experiments.py` to `src/lib/run_experiments.py` when `src/` was split into packages, so the `Command` blocks of past lab-book entries name the old path.
-The scripts in `src/runs/` reproduce each recorded launch with the current paths.
+The scripts in `src/runs/` are reconstructions of the recorded launches with the current paths.
+Exact reproduction needs the recorded checkout, and each script says whether its seeds are reproducible.
 
 Run the full sweep (autapsic-inhibition variants/schemes, plus a `T` /
 `epochs_per_stage` / hidden-layer-size sweep — see `docs/old-lab-book.md`,

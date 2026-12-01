@@ -85,7 +85,8 @@ class Stage:
         test_data: The full test set (all classes of the dataset), used both to
             measure forgetting on seen digits and generalization to unseen ones.
         class_shares: Share of every epoch each digit takes (summing to 1), for the protocols
-            of `SHARE_PROTOCOLS`; `None` draws uniformly over the examples of `train_subset`.
+            of `SHARE_PROTOCOLS`; `None` draws uniformly over the examples of `train_subset`
+            when an epoch length is set.
     """
 
     index: int

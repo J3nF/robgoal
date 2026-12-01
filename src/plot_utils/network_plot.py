@@ -94,8 +94,8 @@ def plot_network(
     colour (viridis, with a colour bar) is the squared coefficient of variation
     (`get_squared_cv`), and a neuron with zero activity is an outline at 25 % of the reference
     radius so it is not mistaken for a missing neuron.
-    The reference radius is a quarter of the node spacing, so relative activity up to 4 does not
-    overlap neighbours.
+    The reference radius is a quarter of the node spacing, so discs of relative activity up to 4
+    touch but do not overlap their vertical neighbours.
 
     Layout of the input: an input wider than `input_nodes` is a labelled block, and each hidden
     neuron gets one edge from it, drawn with a width proportional to the L2 norm of that neuron's

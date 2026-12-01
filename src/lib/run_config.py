@@ -57,15 +57,15 @@ class RunConfig:
             trains it on the classes that stage introduces only, with no replay; "mostly_new"
             trains on all classes seen, but the classes the stage introduces take
             `new_class_share` of every epoch and the older classes split the rest evenly;
-            "spaced_new" splits the older classes' share by age instead (`replay_decay`). The
-            last two need `examples_per_epoch`.
+            "spaced_new" splits the older classes' share by age instead (`replay_decay`).
+            The last two need `examples_per_epoch`.
         new_class_share: Share of every epoch taken by the classes a stage introduces, for the
             protocols "mostly_new" and "spaced_new" (stage 0 has no older classes and takes all).
         replay_decay: "spaced_new" only: an older class introduced `a` stages ago gets the weight
             `replay_decay**(a - 1)` within the older classes' share.
         examples_per_epoch: Every epoch of every stage shows this many examples, drawn afresh
-            from the stage's training subset (uniformly over examples, with replacement only when
-            the subset is smaller). `None` is the legacy rule: one pass over the whole subset, so
+            from the stage's training subset (uniformly over examples, or by class shares for
+            "mostly_new" and "spaced_new"; with replacement only when a pool is smaller). `None` is the legacy rule: one pass over the whole subset, so
             epochs grow with the stage. See `data.draw_epoch_indices`.
     """
 

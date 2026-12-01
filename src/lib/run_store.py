@@ -111,7 +111,8 @@ class LaunchSpec:
         initial_classes, classes_per_stage: The class split every run in the launch uses.
         workers: Parallel worker processes, `None` if not applicable.
         use_mlflow: Whether live MLflow tracking is on, `None` if not applicable.
-        protocol: Training protocol ("cumulative" or "single_class"), `None` if not applicable.
+        protocol: Training protocol ("cumulative", "single_class", "mostly_new" or "spaced_new", the last two
+            with their parameters), `None` if not applicable.
         examples_per_epoch: Epoch length of every run ("full_pass" for the legacy rule of one
             pass over the stage), `None` if not applicable.
     """

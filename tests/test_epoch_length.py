@@ -8,6 +8,7 @@ import pytest
 import torch
 from fakes import make_config, make_digit_stages
 from torch import nn
+from torch.utils.data import DataLoader
 
 from lib import run_experiments
 from lib.data import (
@@ -15,10 +16,11 @@ from lib.data import (
     draw_epoch_indices,
     get_epoch_counts,
 )
+from lib.metrics import evaluate_per_digit_accuracy
 from lib.run_config import RunConfig
 from lib.run_experiments import LaunchRequest
 from lib.run_store import GitInfo, LaunchSpec, _format_lab_book_entry
-from lib.train import run_incremental_training
+from lib.train import run_incremental_training, train_one_epoch
 
 CPU = torch.device("cpu")
 BATCH_SIZE = 8
@@ -205,3 +207,27 @@ def test_lab_book_entry_names_the_epoch_length() -> None:
     )
 
     assert "**Examples per epoch:** full_pass" in entry
+
+
+def test_legacy_default_trains_exactly_as_one_loader_per_stage_did() -> None:
+    """`examples_per_epoch=None` must keep the old training path bit for bit."""
+
+    def reference_weights(seed: int) -> torch.Tensor:
+        torch.manual_seed(seed)
+        model = nn.Linear(1, 10)
+        optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+        criterion = nn.CrossEntropyLoss()
+        for stage in make_digit_stages():
+            loader = DataLoader(stage.train_subset, batch_size=BATCH_SIZE, shuffle=True)
+            for _ in range(2):
+                train_one_epoch(model, loader, optimizer, criterion, CPU)
+            evaluate_per_digit_accuracy(model, stage.test_data, CPU)  # draws from the global RNG
+        return model.weight.detach().clone()
+
+    torch.manual_seed(7)
+    model = nn.Linear(1, 10)
+    run_incremental_training(
+        model, make_digit_stages(), CPU, epochs_per_stage=2, batch_size=BATCH_SIZE
+    )
+
+    assert torch.equal(model.weight.detach(), reference_weights(7))
