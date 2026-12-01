@@ -9,11 +9,11 @@ import numpy as np
 import pytest
 from fakes import make_config
 
-import plot_study as ps
-import plotting_utils as pu
-from incremental_scan import matched_channels
-from run_config import RunConfig
-from run_store import Launch, RunArray, write_run
+from lib.incremental_scan import matched_channels
+from lib.run_config import RunConfig
+from lib.run_store import Launch, RunArray, write_run
+from plot_utils import plotting_utils as pu
+from plots import plot_study as ps
 
 SEEDS = (11, 12, 13, 14, 15)
 

@@ -1,3 +1,10 @@
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["lib", "utils", "plot_utils", "plots", "runs"]
+
 [project]
 name = "robgoal"
 version = "0.1.0"
@@ -62,6 +69,6 @@ dev = [
 [tool.ruff]
 line-length = 100
 
-[tool.pytest.ini_options]
-pythonpath = ["src"]
-
+[tool.ruff.lint.per-file-ignores]
+# Launch scripts start with their lab-book date, so they are not importable module names.
+"src/runs/20*.py" = ["N999"]

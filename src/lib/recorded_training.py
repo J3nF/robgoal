@@ -14,19 +14,19 @@ import numpy as np
 import torch
 from torch import nn
 
-from activity_recording import ActivityRecord, ActivityRecorder, build_activity_arrays
-from data import LabeledDataset, Stage
-from dynamics_insights import get_y_self_absmeans, get_y_self_per_neuron
-from inhibition_recording import (
+from lib.activity_recording import ActivityRecord, ActivityRecorder, build_activity_arrays
+from lib.data import LabeledDataset, Stage
+from lib.dynamics_insights import get_y_self_absmeans, get_y_self_per_neuron
+from lib.inhibition_recording import (
     InhibitionRecord,
     build_inhibition_arrays,
     record_test_stage,
     record_train_batch,
 )
-from metrics import evaluate_per_digit_accuracy
-from run_config import RunConfig
-from run_store import RunArray
-from train import run_incremental_training
+from lib.metrics import evaluate_per_digit_accuracy
+from lib.run_config import RunConfig
+from lib.run_store import RunArray
+from lib.train import run_incremental_training
 
 __all__ = ["NUM_DIGITS", "TrainingHooks", "TrainingRecord", "build_arrays", "train_and_record"]
 

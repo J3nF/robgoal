@@ -6,10 +6,10 @@ import numpy as np
 import torch
 from fakes import make_cnn_config, make_config, make_stages
 
-import sweep
-from dynamics_insights import get_y_self_absmeans
-from recorded_training import NUM_DIGITS, TrainingHooks, build_arrays, train_and_record
-from train import run_incremental_training
+from lib import sweep
+from lib.dynamics_insights import get_y_self_absmeans
+from lib.recorded_training import NUM_DIGITS, TrainingHooks, build_arrays, train_and_record
+from lib.train import run_incremental_training
 
 CPU = torch.device("cpu")
 

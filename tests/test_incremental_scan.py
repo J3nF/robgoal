@@ -4,15 +4,14 @@ import argparse
 
 import pytest
 
-import incremental_scan
-import run_experiments
-from incremental_scan import (
+from lib import incremental_scan, run_experiments
+from lib.incremental_scan import (
     build_incremental_configs,
     build_width_pilot_configs,
     matched_channels,
 )
-from size_scan import CNN_CHANNELS_SCAN, FCNN_HIDDEN_SIZES_SCAN
-from sweep import build_model
+from lib.size_scan import CNN_CHANNELS_SCAN, FCNN_HIDDEN_SIZES_SCAN
+from lib.sweep import build_model
 
 
 @pytest.mark.parametrize(

@@ -7,7 +7,7 @@ from pathlib import Path
 import matplotlib
 import pytest
 
-import run_store
+from lib import run_store
 
 matplotlib.use("Agg")  # no test may open a window
 

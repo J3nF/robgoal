@@ -29,10 +29,10 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-import plotting_utils
-from metrics import backward_transfer_over_time
-from run_store import RunFile
-from weight_scan_stats import t_quantile
+from lib.metrics import backward_transfer_over_time
+from lib.run_store import RunFile
+from plot_utils import plotting_utils
+from utils.weight_scan_stats import t_quantile
 
 __all__ = [
     "ABSENT_ABOVE",
@@ -50,7 +50,7 @@ PRESENT_BELOW = -0.05
 ABSENT_ABOVE = -0.02
 MIN_FINAL_ACCURACY = 0.8
 _WIDTH_PATTERN = re.compile(r"^width(\d+)_")
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@
 import pytest
 import torch
 
-from autapse import Activation_Scheme, AI2_Variant, AutapticLayer
+from lib.autapse import Activation_Scheme, AI2_Variant, AutapticLayer
 
 VARIANTS: list[AI2_Variant] = ["ai2_diff", "ai2_gate"]
 SCHEMES: list[Activation_Scheme] = ["sigmoid", "relu_sigmoid"]

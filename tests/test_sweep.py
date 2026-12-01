@@ -2,10 +2,10 @@
 
 from typing import cast
 
-from autapse import AutapticLayer
-from models import CNN, FCNN_AI2
-from run_config import RunConfig
-from sweep import (
+from lib.autapse import AutapticLayer
+from lib.models import CNN, FCNN_AI2
+from lib.run_config import RunConfig
+from lib.sweep import (
     WEIGHT_SCAN_WEIGHTS,
     build_configs,
     build_model,

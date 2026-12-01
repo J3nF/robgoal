@@ -6,9 +6,9 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from autapse import reset_inhibition_state
-from data import Stage
-from metrics import evaluate_per_digit_accuracy
+from lib.autapse import reset_inhibition_state
+from lib.data import Stage
+from lib.metrics import evaluate_per_digit_accuracy
 
 
 def run_incremental_training(

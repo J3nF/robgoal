@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from weight_scan_stats import holm_adjust, t_quantile, t_two_sided_p, welch_test
+from utils.weight_scan_stats import holm_adjust, t_quantile, t_two_sided_p, welch_test
 
 # Two-sided 95% critical values of Student's t from standard tables.
 T_975 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306}

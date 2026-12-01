@@ -10,9 +10,9 @@ from fakes import make_config
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-import plotting_utils as pu
-import run_store
-from run_store import Launch, RunArray
+from lib import run_store
+from lib.run_store import Launch, RunArray
+from plot_utils import plotting_utils as pu
 
 
 def _figure(ax: Axes) -> Figure:

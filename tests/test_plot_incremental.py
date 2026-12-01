@@ -9,14 +9,14 @@ import pytest
 import torch
 from fakes import make_cnn_config, make_config, make_stages
 
-import pilot_width
-import plot_incremental as pi
-import plotting_utils as pu
-from data import get_stage_digits
-from recorded_training import build_arrays, train_and_record
-from run_config import RunConfig
-from run_store import Launch, write_run
-from sweep import build_model
+from lib.data import get_stage_digits
+from lib.recorded_training import build_arrays, train_and_record
+from lib.run_config import RunConfig
+from lib.run_store import Launch, write_run
+from lib.sweep import build_model
+from plot_utils import plotting_utils as pu
+from plots import pilot_width
+from plots import plot_incremental as pi
 
 
 @pytest.fixture(autouse=True)

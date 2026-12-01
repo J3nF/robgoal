@@ -3,7 +3,7 @@
 import torch
 from torch import nn
 
-from autapse import Activation_Scheme, AI2_Variant, AutapticLayer, LayerKind, LeakyLayer
+from lib.autapse import Activation_Scheme, AI2_Variant, AutapticLayer, LayerKind, LeakyLayer
 
 
 class FCNN_AI2(nn.Module):

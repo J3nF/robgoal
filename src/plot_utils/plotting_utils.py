@@ -16,7 +16,7 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 
-from run_store import RunFile, list_runs
+from lib.run_store import RunFile, list_runs
 
 __all__ = [
     "get_colorcycle",

@@ -7,11 +7,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import plot_size_scan
-import plotting_utils
-import run_store
-import size_scan
-from run_store import Launch, RunArray
+from lib import run_store, size_scan
+from lib.run_store import Launch, RunArray
+from plot_utils import plotting_utils
+from plots import plot_size_scan
 
 
 def _write_scan_run(

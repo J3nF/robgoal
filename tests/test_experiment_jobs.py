@@ -8,11 +8,10 @@ import pytest
 from conftest import run_git
 from fakes import make_broken_config, make_cnn_config, make_config, tiny_stage_builder
 
-import experiment_jobs
-import run_store
-from experiment_jobs import Job, build_seed_variant, run_job
-from run_config import MlflowSettings
-from run_store import Launch
+from lib import experiment_jobs, run_store
+from lib.experiment_jobs import Job, build_seed_variant, run_job
+from lib.run_config import MlflowSettings
+from lib.run_store import Launch
 
 EXPECTED_METRIC_KEYS = {"final_avg_accuracy", "final_backward_transfer", "train_seconds"}
 

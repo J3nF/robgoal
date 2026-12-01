@@ -2,7 +2,7 @@
 
 import pytest
 
-from leakage_search import GRID, best_neighbour_pair, keep_half
+from utils.leakage_search import GRID, best_neighbour_pair, keep_half
 
 
 def test_best_neighbour_pair_picks_the_highest_adjacent_sum() -> None:

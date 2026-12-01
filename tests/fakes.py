@@ -13,8 +13,8 @@ from typing import Any, cast
 import torch
 from torch.utils.data import Dataset, Subset
 
-from data import DatasetName, Stage
-from run_config import RunConfig
+from lib.data import DatasetName, Stage
+from lib.run_config import RunConfig
 
 FAIL_MARKER_ENV = "FAKES_FAIL_MARKER"
 SKIP_PID_ENV = "FAKES_SKIP_PID"

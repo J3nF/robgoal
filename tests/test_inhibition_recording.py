@@ -7,8 +7,8 @@ import pytest
 import torch
 from fakes import make_config, make_stages
 
-from autapse import LeakyLayer, reset_inhibition_state
-from inhibition_recording import (
+from lib.autapse import LeakyLayer, reset_inhibition_state
+from lib.inhibition_recording import (
     InhibitionRecord,
     build_inhibition_arrays,
     collect_test_inhibition,
@@ -17,9 +17,9 @@ from inhibition_recording import (
     record_test_stage,
     record_train_batch,
 )
-from models import CNN, FCNN_AI2
-from recorded_training import build_arrays, train_and_record
-from sweep import build_model
+from lib.models import CNN, FCNN_AI2
+from lib.recorded_training import build_arrays, train_and_record
+from lib.sweep import build_model
 
 
 def _train_state(model: FCNN_AI2) -> torch.Tensor:

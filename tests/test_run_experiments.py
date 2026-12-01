@@ -24,15 +24,12 @@ from fakes import (
     tiny_stage_builder,
 )
 
-import experiment_jobs
-import run_experiments
-import run_store
-from experiment_jobs import Job, LaunchError
-from run_config import MlflowSettings
-from run_experiments import LaunchEnv, LaunchRequest
+from lib import experiment_jobs, run_experiments, run_store
+from lib.experiment_jobs import Job, LaunchError
+from lib.run_config import MlflowSettings
+from lib.run_experiments import LaunchEnv, LaunchRequest
 
 TESTS_DIR = Path(__file__).resolve().parent
-SRC_DIR = TESTS_DIR.parent / "src"
 
 
 def _request(**overrides) -> LaunchRequest:
@@ -199,7 +196,7 @@ def test_unbuildable_stages_refuse_before_the_launch_exists(env: LaunchEnv) -> N
 def test_sequential_launch_writes_files_and_a_lab_book_entry(
     env: LaunchEnv, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    request = _request(initial_classes=1, command="uv run python src/run_experiments.py --x")
+    request = _request(initial_classes=1, command="uv run python src/lib/run_experiments.py --x")
 
     run_experiments.run_launch(_configs(), request, "sweep", env)
 
@@ -207,7 +204,7 @@ def test_sequential_launch_writes_files_and_a_lab_book_entry(
     [launch_dir] = list(env.results_root.iterdir())
     entry = env.lab_book.read_text()
     assert f"## {launch_dir.name}" in entry
-    assert "uv run python src/run_experiments.py --x" in entry
+    assert "uv run python src/lib/run_experiments.py --x" in entry
     assert "Planned runs:** 2" in entry
     assert "Workers:** 1" in entry
     assert "Initial classes / classes per stage:** 1 / 1" in entry
@@ -379,7 +376,8 @@ def test_no_mlflow_launch_never_imports_mlflow_in_parent_or_workers(
     code = (
         "import sys\n"
         "from pathlib import Path\n"
-        "import fakes, run_experiments\n"
+        "import fakes\n"
+        "from lib import run_experiments\n"
         "repo, tmp = Path(sys.argv[1]), Path(sys.argv[2])\n"
         "env = run_experiments.LaunchEnv(results_root=tmp / 'results',\n"
         "    lab_book=repo / 'docs' / 'lab-book.md', repo_root=repo,\n"
@@ -392,7 +390,7 @@ def test_no_mlflow_launch_never_imports_mlflow_in_parent_or_workers(
     )
     child_env = {
         **os.environ,
-        "PYTHONPATH": os.pathsep.join([str(SRC_DIR), str(TESTS_DIR)]),
+        "PYTHONPATH": str(TESTS_DIR),
         MLFLOW_PROBE_ENV: str(probe),
     }
 
@@ -487,7 +485,7 @@ def test_parse_args_rejects_workers_below_one(
 def test_cli_records_the_typed_command_and_maps_outcomes_to_exit_codes(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    argv = ["src/run_experiments.py", "--no-mlflow", "--goal", "my goal"]
+    argv = ["src/lib/run_experiments.py", "--no-mlflow", "--goal", "my goal"]
     argv += ["--method", "m", "--code-changes", "c"]
     monkeypatch.setattr("sys.argv", argv)
     seen = []
@@ -513,7 +511,7 @@ def test_cli_records_the_typed_command_and_maps_outcomes_to_exit_codes(
     codes = [run_experiments._cli() for _ in range(6)]
 
     assert codes == [0, 1, 1, 2, 2, 2]
-    assert seen[0].command == "python src/run_experiments.py --no-mlflow --goal 'my goal' " + (
+    assert seen[0].command == "python src/lib/run_experiments.py --no-mlflow --goal 'my goal' " + (
         "--method m --code-changes c"
     )
     assert seen[0].use_mlflow is False

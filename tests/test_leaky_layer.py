@@ -3,8 +3,8 @@
 import pytest
 import torch
 
-from autapse import Activation_Scheme, LeakyLayer, reset_inhibition_state
-from models import FCNN_AI2
+from lib.autapse import Activation_Scheme, LeakyLayer, reset_inhibition_state
+from lib.models import FCNN_AI2
 
 SCHEMES: list[Activation_Scheme] = ["sigmoid", "relu_sigmoid"]
 

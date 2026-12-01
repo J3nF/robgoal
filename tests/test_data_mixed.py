@@ -6,7 +6,7 @@ import pytest
 import torch
 from torch.utils.data import Subset
 
-from data import (
+from lib.data import (
     MixedDataset,
     build_stage_digits,
     build_stages,

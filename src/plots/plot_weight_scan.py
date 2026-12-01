@@ -16,11 +16,11 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
-import plotting_utils
-from data import build_stage_digits
-from metrics import average_accuracy, backward_transfer_over_time
-from sweep import weight_label
-from weight_scan_data import (
+from lib.data import build_stage_digits
+from lib.metrics import average_accuracy, backward_transfer_over_time
+from lib.sweep import weight_label
+from plot_utils import plotting_utils
+from utils.weight_scan_data import (
     DATASETS,
     NUM_CLASSES,
     NUM_LAYERS,
@@ -43,7 +43,7 @@ __all__ = [
     "plot_unroll_classes3",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 PLOTS_DIR = REPO_ROOT / "results" / "plots"
 SAVE_DPI = 300
 THREE_CLASSES = {"mnist": (0, 1, 8), "fashion_mnist": (0, 1, 9)}

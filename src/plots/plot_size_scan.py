@@ -17,14 +17,13 @@ from typing import Literal
 
 import numpy as np
 
-import plotting_utils
-import size_scan
-import sweep
-from data import DatasetName
-from run_config import RunConfig
-from run_store import RunFile
+from lib import size_scan, sweep
+from lib.data import DatasetName
+from lib.run_config import RunConfig
+from lib.run_store import RunFile
+from plot_utils import plotting_utils
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = REPO_ROOT / "results"
 PLOTS_DIR = RESULTS_DIR / "plots"
 DATASETS: tuple[DatasetName, ...] = ("mnist", "fashion_mnist")

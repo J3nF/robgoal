@@ -16,11 +16,10 @@ import torch
 from fakes import make_cnn_config, make_config, make_stages
 from mlflow.entities import Run
 
-import logged_training
-import sweep
-from recorded_training import TrainingRecord, train_and_record
-from run_config import MlflowSettings
-from run_store import GitInfo, Launch
+from lib import logged_training, sweep
+from lib.recorded_training import TrainingRecord, train_and_record
+from lib.run_config import MlflowSettings
+from lib.run_store import GitInfo, Launch
 
 COMMIT = "c" * 40
 

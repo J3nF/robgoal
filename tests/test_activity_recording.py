@@ -9,18 +9,17 @@ import pytest
 import torch
 from fakes import make_cnn_config, make_config, make_stages
 
-import run_store
-import sweep
-from activity_recording import (
+from lib import run_store, sweep
+from lib.activity_recording import (
     ActivityRecord,
     ActivityRecorder,
     build_activity_arrays,
     get_activity_layers,
     pool_moments,
 )
-from autapse import AutapticLayer, LayerKind, LeakyLayer
-from models import FCNN_AI2
-from recorded_training import build_arrays, train_and_record
+from lib.autapse import AutapticLayer, LayerKind, LeakyLayer
+from lib.models import FCNN_AI2
+from lib.recorded_training import build_arrays, train_and_record
 
 CPU = torch.device("cpu")
 
@@ -191,7 +190,7 @@ def test_recording_does_not_change_training() -> None:
     torch.manual_seed(3)
     with_recorder = train_and_record(config, sweep.build_model(config), make_stages(2), CPU)
     torch.manual_seed(3)
-    with mock.patch("recorded_training.ActivityRecorder.record_test_stage"):
+    with mock.patch("lib.recorded_training.ActivityRecorder.record_test_stage"):
         without = train_and_record(config, sweep.build_model(config), make_stages(2), CPU)
 
     assert with_recorder.train_loss == without.train_loss

@@ -7,12 +7,11 @@ from typing import Any
 import pytest
 from fakes import make_config, make_stages
 
-import experiment_jobs
-import run_experiments
-from data import MixedDataset  # noqa: F401  (import check: the mixed dataset is public)
-from experiment_jobs import get_seed_stages
-from run_config import RunConfig
-from run_experiments import LaunchRequest
+from lib import experiment_jobs, run_experiments
+from lib.data import MixedDataset  # noqa: F401  (import check: the mixed dataset is public)
+from lib.experiment_jobs import get_seed_stages
+from lib.run_config import RunConfig
+from lib.run_experiments import LaunchRequest
 
 
 def _request(**overrides: Any) -> LaunchRequest:

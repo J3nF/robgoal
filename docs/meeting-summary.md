@@ -89,7 +89,7 @@ Exhaustive mixed (20 classes, labels 0–9 MNIST, 10–19 FashionMNIST, class or
 - The mixed heatmaps are by class label and, in `heatmap_mixed_by_rank.*`, by introduction rank; the per-dataset normalisation could let a model separate the datasets by input statistics alone.
 - MLflow logging failed with "database is locked" in 7 of the 55 jobs, starting 17:30, because 12 workers wrote to one SQLite file.
   The `.h5` files of all 55 runs exist and hold 100 epochs each (20 stages × 5 epochs), so the figures are complete.
-  The launcher exited with status 1 because of this, so the chain script did not plot automatically; the plots were made by running `src/plot_incremental.py` manually.
+  The launcher exited with status 1 because of this, so the chain script did not plot automatically; the plots were made by running `src/plots/plot_incremental.py` manually.
 
 ### Exhaustive Figures (Items 2.0, 2.1, 2.3, 2.4)
 

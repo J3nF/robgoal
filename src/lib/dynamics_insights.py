@@ -2,7 +2,7 @@
 
 from torch import nn
 
-from autapse import AutapticLayer
+from lib.autapse import AutapticLayer
 
 
 def get_y_self_absmeans(model: nn.Module) -> dict[str, float]:

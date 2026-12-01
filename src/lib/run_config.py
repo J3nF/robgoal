@@ -7,8 +7,8 @@ Split out from `run_experiments.py` so `logged_training.py` can depend on
 from dataclasses import dataclass
 from typing import Literal
 
-from autapse import Activation_Scheme, AI2_Variant, LayerKind
-from data import DatasetName, TrainingProtocol
+from lib.autapse import Activation_Scheme, AI2_Variant, LayerKind
+from lib.data import DatasetName, TrainingProtocol
 
 ModelKind = Literal["cnn", "fcnn"]
 

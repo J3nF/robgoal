@@ -1,18 +1,32 @@
-"""Runs every launch of the single-class / activity-rate study, in order, on any machine.
+"""Runs the 14 launches of the single-class / activity-rate study, in order, on any machine.
+
+This one script covers 14 lab-book entries: `2026-11-24-18-21_e0da58e` (grid), the five bisection
+entries and the eight main-comparison entries, up to `2026-11-24-21-51_e0da58e`.
+The entry `2026-11-24-18-18_e0da58e` has no results folder and looks like an aborted grid launch
+that `18-21` redid, so no script exists for it.
+The script was recorded at commit e0da58e and moved here from `scripts/run_all_launches.py`.
+The lab-book `Command` blocks of these entries name `src/run_experiments.py`, which is now
+`src/lib/run_experiments.py`.
+Exact reproduction needs the e0da58e checkout, because the script calls today's code.
+
+The grid, `best_neighbour_pair` and `keep_half` below are frozen copies of the 2026-11-24
+versions, so the script keeps reproducing those launches after `utils/leakage_search.py` moved to
+the open interval.
+It pins `--examples-per-epoch full_pass`, the epoch rule of those launches.
 
 Usage, from the repository root on a clean git tree (the lab book is exempt):
 
-    uv run --extra cpu python scripts/run_all_launches.py            # or --extra cu130 on a GPU box
+    uv run --extra cpu python src/runs/2026-11-24-single_class_learning-all_launches.py
     WORKERS=12 SKIP_DONE=1 ...                                         # defaults shown
 
 Launches (1 + 5 + 8 = 14):
-  1. leakage grid       leaky ai2, relu_sigmoid, W=12, cumulative, decays in `leakage_search.GRID`
+  1. leakage grid       leaky ai2, relu_sigmoid, W=12, cumulative, decays in `GRID`
   2. leakage bisection  5 launches, one decay each, inside the best-neighbour pair
   3. main comparison    W in {2, 4, 8, 12} x protocol {cumulative, single_class}: unrolled ai2, leaky
                         ai2 (best decay), FCNN control and CNN control, relu_sigmoid only
 
-Every launch goes through `src/run_experiments.py`, so each gets its own lab-book entry. The seeds
-are the five of the 17 Nov launches, shared by every launch. Progress is kept in
+Every launch goes through `src/lib/run_experiments.py`, so each gets its own lab-book entry. The
+seeds are the five of the 17 Nov launches, shared by every launch. Progress is kept in
 `results/pipeline_state.json` (gitignored): rerunning skips launches that finished, so an interrupted
 run resumes. A launch that fails (exit code != 0) stops the script; its partial directory is kept
 and the launch is redone on the next run. The search summary is written to
@@ -24,16 +38,13 @@ import math
 import os
 import statistics
 import subprocess
-import sys
 import time
+from itertools import pairwise
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "src"))
+from lib.run_store import list_runs
 
-from leakage_search import GRID, best_neighbour_pair, keep_half
-from run_store import list_runs
-
+REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "results"
 STATE = RESULTS / "pipeline_state.json"
 SUMMARY = RESULTS / "leakage_search.json"
@@ -43,6 +54,8 @@ SEEDS = ("972702667", "713491465", "1550456259", "1028926849", "1495001594")
 WIDTHS = (2, 4, 8, 12)
 SEARCH_WIDTH = 12
 BISECTION_STEPS = 5
+# Frozen 2026-11-24 grid: 0.99 stood in for 1, because `LeakyLayer` requires decay < 1.
+GRID = (0.0, 0.25, 0.5, 0.75, 0.99)
 CODE_CHANGES = (
     "Single-class protocol (--protocol single_class), per-neuron activity-rate recording "
     "(activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental "
@@ -145,7 +158,7 @@ def _launch(state: dict[str, str], key: str, extra: list[str], goal: str, method
         "--extra",
         EXTRA,
         "python",
-        "src/run_experiments.py",
+        "src/lib/run_experiments.py",
         "--scan",
         "incremental",
         "--schemes",
@@ -228,6 +241,26 @@ def _write_summary(results: dict[float, list[float]], best: float) -> None:
         )
     )
     assert all(math.isfinite(statistics.fmean(v)) for v in results.values())
+
+
+def best_neighbour_pair(grid: tuple[float, ...], means: dict[float, float]) -> tuple[float, float]:
+    """The adjacent grid values with the highest summed mean accuracy (the first on ties).
+
+    Frozen copy of the 2026-11-24 `leakage_search.best_neighbour_pair`.
+    """
+    sums = [means[lo] + means[hi] for lo, hi in pairwise(grid)]
+    index = sums.index(max(sums))
+    return grid[index], grid[index + 1]
+
+
+def keep_half(lo: float, hi: float, mid: float, means: dict[float, float]) -> tuple[float, float]:
+    """The sub-interval of `(lo, hi)` whose endpoints have the higher summed mean accuracy.
+
+    Frozen copy of the 2026-11-24 `leakage_search.keep_half`; on a tie it keeps the lower half.
+    """
+    if means[lo] + means[mid] >= means[mid] + means[hi]:
+        return lo, mid
+    return mid, hi
 
 
 if __name__ == "__main__":

@@ -6,8 +6,8 @@ from typing import cast
 
 import torch
 
-from autapse import AutapticLayer
-from models import CNN, FCNN_AI2
+from lib.autapse import AutapticLayer
+from lib.models import CNN, FCNN_AI2
 
 
 def test_default_hidden_sizes_produce_correct_output_shape() -> None:

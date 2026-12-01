@@ -1,6 +1,6 @@
 # Single-class learning, leakage search and activity rates
 
-All 14 launches of `scripts/run_all_launches.py` finished (launch ids in `results/pipeline_state.json`,
+All 14 launches of `src/runs/2026-11-24-single_class_learning-all_launches.py` finished (launch ids in `results/pipeline_state.json`,
 lab-book entries `2026-11-24-18-21_e0da58e` to `2026-11-24-21-51_e0da58e`), each with all 5 seeds in
 every cell (`results/plots/2026-11-24-single_class_study/completeness.txt` says "complete"). Seeds are the five of the
 17 Nov launches; n=5, so the numbers below are seed intervals, not significance claims. "sd" is the
@@ -10,16 +10,16 @@ population standard deviation over seeds, except in the leakage table (sample st
 
 Not before commit `73a4706`; every stage was cumulative.
 
-- `src/data.py:81-88`: `Stage.train_subset` holds "every digit in `digits_seen`".
-- `src/data.py:163-196`: `build_stages` accumulates `digits_seen |= new_digits`, and `_build_stage`
+- `src/lib/data.py:81-88`: `Stage.train_subset` holds "every digit in `digits_seen`".
+- `src/lib/data.py:163-196`: `build_stages` accumulates `digits_seen |= new_digits`, and `_build_stage`
   indexes the training data by all of `digits_seen`.
-- `src/train.py:50`: training iterates `stage.train_subset`, with no other protocol.
+- `src/lib/train.py:50`: training iterates `stage.train_subset`, with no other protocol.
 - `docs/old-lab-book.md:131-133` documents the protocol as cumulative ("not a replacement").
 - `TRIAGE.md:72-84` names the cumulative replay as a problem and proposes a replay-free mode as
   follow-up, "not yet done". `scan-list.md` and the other docs have no such protocol.
 
 The option now exists: `--protocol single_class` and `data.restrict_to_new_classes`
-(`src/data.py:229`), with tests in `tests/test_single_class.py`.
+(`src/lib/data.py:229`), with tests in `tests/test_single_class.py`.
 
 ## Step 2: past single-class runs
 
@@ -29,7 +29,7 @@ launch before this branch used `build_stages`, so even "1 initial class, 1 per s
 
 ## Figures
 
-Made by `src/plot_study.py` into `results/plots/2026-11-24-single_class_study/` (PNG and PDF of each).
+Made by `src/plots/plot_study.py` into `results/plots/2026-11-24-single_class_study/` (PNG and PDF of each).
 
 | Figure files | Step | Content |
 | --- | --- | --- |

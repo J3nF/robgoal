@@ -4,9 +4,9 @@ tests"."""
 
 from torch import nn
 
-from autapse import Activation_Scheme, AI2_Variant
-from models import CNN, FCNN_AI2
-from run_config import RunConfig
+from lib.autapse import Activation_Scheme, AI2_Variant
+from lib.models import CNN, FCNN_AI2
+from lib.run_config import RunConfig
 
 VARIANTS: list[AI2_Variant] = ["ai2_diff", "ai2_gate"]
 SCHEMES: list[Activation_Scheme] = ["sigmoid", "relu_sigmoid"]

@@ -27,7 +27,7 @@ This last fact matters most below, because it shows that the training budget cha
 ## Two Hypotheses for the Sigmoid Failures
 
 The first hypothesis (H1) says that the inhibition signal under `sigmoid` sits near 0.5 everywhere, which roughly halves every output and compounds over four layers.
-A subagent read `src/autapse.py` and reported the following, and a later review confirmed the cited lines (`src/autapse.py:102-105` and `:209-211`).
+A subagent read `src/lib/autapse.py` and reported the following, and a later review confirmed the cited lines (`src/lib/autapse.py:102-105` and `:209-211`).
 The magnitude claim, that the signal sits near 0.5, remains unverified for the unrolled gate.
 Under `sigmoid` the signal is the layer output itself, in $(0, 1)$.
 Under `relu_sigmoid` the layer output is the ReLU, and the signal is $\tanh(y/2)$, which equals $2\sigma(y) - 1$ and is exactly 0 for silent units.
@@ -54,7 +54,7 @@ Two tests would separate the explanations, and the agent proposed both (Proposed
 Neither has been run.
 One runs `sigmoid` `ai2` on MNIST with `ai2_weight` of 0.5 and 0.25, which needs no code change.
 The other trains the `sigmoid` networks for 20 epochs per stage.
-Swapping the signal formula in `src/autapse.py` changes the model, so it needs the researcher's confirmation first.
+Swapping the signal formula in `src/lib/autapse.py` changes the model, so it needs the researcher's confirmation first.
 An agent estimate that such a swap would make `sigmoid` `ai2` reach the control's accuracy was (p=15%, Unlikely).
 Basis: the control without inhibition is already weak, so a weaker signal cannot fix that part; this is a judgement.
 
@@ -82,7 +82,7 @@ The researcher chose the newest class, per stage.
 
 A threshold checked on test accuracy lets the test data decide how long each network trains, and this favours networks whose test accuracy crosses the line early.
 The size of the bias was not measured, but it is systematic.
-The researcher agreed that a validation split is required, and none exists in the pipeline today (`src/train.py:50` and `:62`).
+The researcher agreed that a validation split is required, and none exists in the pipeline today (`src/lib/train.py:50` and `:62`).
 The first sketch said to split each stage's training subset.
 A reviewer then pointed out that the cumulative protocol rebuilds each stage's subset from the same base data, so a held-out image of an early stage would re-enter the training data later.
 The specification therefore defines the split once, as a per-example mask on the base dataset, and drops the held-out images from every stage.

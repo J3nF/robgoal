@@ -8,8 +8,8 @@ Pure config/model-factory definitions, mirroring sweep.py -- no I/O, no
 MLflow, no torch training.
 """
 
-from run_config import RunConfig
-from sweep import ANCHOR_VARIANT, BASE_EPOCHS_PER_STAGE, BASE_T, SCHEMES, VARIANTS
+from lib.run_config import RunConfig
+from lib.sweep import ANCHOR_VARIANT, BASE_EPOCHS_PER_STAGE, BASE_T, SCHEMES, VARIANTS
 
 # Each step shrinks both families by roughly half, down to widths that should
 # genuinely overwhelm a 10-class classifier's capacity (FCNN (2, 1), CNN

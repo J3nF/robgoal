@@ -10,9 +10,9 @@ import numpy as np
 import pytest
 from conftest import run_git
 
-import run_store
-from run_config import RunConfig
-from run_store import (
+from lib import run_store
+from lib.run_config import RunConfig
+from lib.run_store import (
     DirtyTreeError,
     LaunchChangedError,
     LaunchExistsError,
@@ -29,7 +29,7 @@ BASE_SPEC = LaunchSpec(
     goal="test goal",
     method="test method",
     code_changes="none",
-    command="uv run python src/run_experiments.py --scan size",
+    command="uv run python src/lib/run_experiments.py --scan size",
     scan="size",
     planned_runs=4,
     dataset="mnist",
@@ -198,7 +198,7 @@ def test_begin_launch_creates_directory_and_lab_book_entry(git_repo: Path, tmp_p
         f"## {launch.launch_id}",
         commit,
         "main",
-        "uv run python src/run_experiments.py --scan size",
+        "uv run python src/lib/run_experiments.py --scan size",
         "test goal",
         "test method",
         "Initial classes / classes per stage:** 1 / 1",

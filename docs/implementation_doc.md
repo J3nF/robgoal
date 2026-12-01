@@ -389,7 +389,7 @@ per config and dataset, written as `scan_summary.csv` plus the two figures. It p
 across every launch passed to it. After the legacy import its numbers equal the pre-pipeline
 `scan_summary.csv` to float precision (max abs difference 1.1e-16).
 
-## Leakage search and launch driver: `leakage_search.py`, `scripts/run_all_launches.py`
+## Leakage search and launch driver: `leakage_search.py`, `src/runs/2026-11-24-single_class_learning-all_launches.py`
 
 The decay of `LeakyLayer` sets the memory of the inhibition, and both ends of its range are special cases.
 `decay = 0` does not mean "no forgetting".
@@ -404,7 +404,7 @@ Long memory therefore means `decay` near 1, and not near 0.
 `LeakyLayer` requires decay < 1), `best_neighbour_pair` (adjacent grid values with the highest
 summed mean accuracy) and `keep_half` (bisection: keep the half whose endpoints have the higher
 summed accuracy; the shared midpoint cancels, so this follows the better of the two ends, the
-lower half on ties). `scripts/run_all_launches.py` runs every launch through
+lower half on ties). `src/runs/2026-11-24-single_class_learning-all_launches.py` runs every launch through
 `run_experiments.py` (grid, five bisection steps, then the main comparison for both protocols at
 widths 2, 4, 8, 12) with the five seeds of the 17 Nov launches. It keeps progress in
 `results/pipeline_state.json`, so a rerun skips finished launches, stops on a failed launch, waits
@@ -417,22 +417,38 @@ summary to `results/leakage_search.json`. Environment: `WORKERS` (default 12), `
 ```sh
 ├── STYLE.md
 ├── src
-│   ├── autapse.py
-│   ├── data.py
-│   ├── dynamics_insights.py
-│   ├── experiment_jobs.py
-│   ├── logged_training.py
-│   ├── metrics.py
-│   ├── models.py
-│   ├── plot_size_scan.py
-│   ├── plotting_utils.py
-│   ├── recorded_training.py
-│   ├── run_config.py
-│   ├── run_experiments.py
-│   ├── run_store.py
-│   ├── size_scan.py
-│   ├── sweep.py
-│   └── train.py
+│   ├── lib                      # files needed to run the ai2 system
+│   │   ├── autapse.py
+│   │   ├── data.py
+│   │   ├── dynamics_insights.py
+│   │   ├── experiment_jobs.py
+│   │   ├── incremental_scan.py
+│   │   ├── inhibition_recording.py
+│   │   ├── activity_recording.py
+│   │   ├── logged_training.py
+│   │   ├── metrics.py
+│   │   ├── models.py
+│   │   ├── recorded_training.py
+│   │   ├── run_config.py
+│   │   ├── run_experiments.py   # launcher CLI
+│   │   ├── run_store.py
+│   │   ├── size_scan.py
+│   │   ├── sweep.py
+│   │   ├── train.py
+│   │   └── unroll_trace.py
+│   ├── utils                    # helpers for working with results, not needed to simulate
+│   │   ├── leakage_search.py
+│   │   ├── weight_scan_data.py
+│   │   └── weight_scan_stats.py
+│   ├── plot_utils               # plotting helpers
+│   │   └── plotting_utils.py
+│   ├── plots                    # scripts that write figures
+│   │   ├── pilot_width.py
+│   │   ├── plot_incremental.py
+│   │   ├── plot_size_scan.py
+│   │   ├── plot_study.py
+│   │   └── plot_weight_scan.py
+│   └── runs                     # launch scripts, one per lab-book entry
 ├── tests
 │   ├── test_autapse.py          # degeneracy, grad-flow, boundedness checks
 │   ├── test_data.py
@@ -454,12 +470,11 @@ summary to `results/leakage_search.json`. Environment: `WORKERS` (default 12), `
 
 Coding conventions for `src/`/`tests/` are in `STYLE.md`, not repeated here.
 
-Flat modules under `src/` -- i.e., this is no installable package.
-Sibling imports between them (e.g. `from data import Stage`) resolve because
-`pyproject.toml` sets `[tool.pytest.ini_options] pythonpath = ["src"]` for
-tests, and running a script directly (`uv run python src/run_experiments.py`)
-auto-adds its own directory to `sys.path`. `tests/` holds only actual test
-modules, not implementation code.
+The five folders under `src/` are Python packages (`lib`, `utils`, `plot_utils`, `plots`, `runs`).
+Imports are package imports, for example `from lib.data import Stage`.
+`pyproject.toml` declares a `uv_build` backend with these five module names, so `uv sync` installs the project in editable mode and puts `src/` on the path of every Python process, including spawned workers and scripts run as `uv run python src/lib/run_experiments.py`.
+`tests/` holds only actual test modules, not implementation code.
+Paths computed from `__file__` use `Path(__file__).resolve().parents[2]` to reach the repository root, and `tests/test_repo_paths.py` checks that each of them finds `pyproject.toml`.
 
 ## Verification
 
@@ -553,7 +568,7 @@ modules, not implementation code.
   sqlite:///mlflow.db`) before committing to full-length runs. Same for `--scan size` and
   `--dataset fashion_mnist`, and for `--workers 2`.
 
-## Study figures (`src/plot_study.py`)
+## Study figures (`src/plots/plot_study.py`)
 
 Reads the run files of the main-comparison launches and `results/leakage_search.json`, writes
 PNG and PDF into a new directory (it refuses an existing one, so earlier figures are never

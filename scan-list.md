@@ -1,8 +1,8 @@
 # Scan list
 
-How to run each scan via `src/run_experiments.py`'s CLI, or the matching
-function call directly (`PYTHONPATH=src uv run python -c "import run_experiments; ..."`,
-or from a script under `src/`; the Python snippets below assume `import run_experiments`).
+How to run each scan via `src/lib/run_experiments.py`'s CLI, or the matching
+function call directly (`uv run python -c "from lib import run_experiments; ..."`; the
+Python snippets below assume `from lib import run_experiments`).
 All flags compose.
 
 Every launch **requires** `--goal`, `--method` and `--code-changes` (free text,
@@ -31,7 +31,7 @@ In the commands below `"..."` stands for that text; type it out.
 5 random seeds per config, base sweep:
 
 ```sh
-uv run python src/run_experiments.py --num-seeds 5 --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --num-seeds 5 --goal "..." --method "..." --code-changes "..."
 ```
 
 ```python
@@ -44,7 +44,7 @@ ai2 + FCNN controls + CNN control, 8 progressively smaller steps (down to
 FCNN hidden_sizes `(2, 1)` / CNN channels `(1, 1)`):
 
 ```sh
-uv run python src/run_experiments.py --scan size --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --scan size --goal "..." --method "..." --code-changes "..."
 ```
 
 ```python
@@ -54,7 +54,7 @@ run_experiments.run_size_scan(goal="...", method="...", code_changes="...")
 ## 3. FashionMNIST
 
 ```sh
-uv run python src/run_experiments.py --dataset fashion_mnist --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --dataset fashion_mnist --goal "..." --method "..." --code-changes "..."
 ```
 
 ```python
@@ -67,7 +67,7 @@ run_experiments.main(goal="...", method="...", code_changes="...", dataset="fash
 needs setting:
 
 ```sh
-uv run python src/run_experiments.py --initial-classes 1 --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --initial-classes 1 --goal "..." --method "..." --code-changes "..."
 ```
 
 ```python
@@ -79,7 +79,7 @@ run_experiments.main(goal="...", method="...", code_changes="...", initial_class
 Size scan on FashionMNIST, 5 seeds, starting from 1 class, 12 workers:
 
 ```sh
-uv run python src/run_experiments.py --scan size --num-seeds 5 --dataset fashion_mnist --initial-classes 1 --workers 12 --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --scan size --num-seeds 5 --dataset fashion_mnist --initial-classes 1 --workers 12 --goal "..." --method "..." --code-changes "..."
 ```
 
 ## 5. Capacity-overwhelming scan: size x seeds x both datasets x 1-class start
@@ -90,9 +90,9 @@ lab-book entry the first launch wrote does not block the second (the lab book
 is exempt from the clean-tree check, also if you commit it in between):
 
 ```sh
-uv run python src/run_experiments.py --scan size --num-seeds 5 --dataset mnist --initial-classes 1 --workers 12 --goal "..." --method "..." --code-changes "..."
-uv run python src/run_experiments.py --scan size --num-seeds 5 --dataset fashion_mnist --initial-classes 1 --workers 12 --goal "..." --method "..." --code-changes "..."
-uv run python src/plot_size_scan.py results/<launch_id_mnist> results/<launch_id_fashion>
+uv run python src/lib/run_experiments.py --scan size --num-seeds 5 --dataset mnist --initial-classes 1 --workers 12 --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --scan size --num-seeds 5 --dataset fashion_mnist --initial-classes 1 --workers 12 --goal "..." --method "..." --code-changes "..."
+uv run python src/plots/plot_size_scan.py results/<launch_id_mnist> results/<launch_id_fashion>
 ```
 
 `plot_size_scan.py` reads the `.h5` run files under the paths given (default:
@@ -109,9 +109,9 @@ every launch it is given, so pass only launches that should be combined.
 control), T=5, hidden sizes `(32, 32, 32, 32)`, 5 epochs per stage. One launch per dataset:
 
 ```sh
-uv run python src/run_experiments.py --scan weights --num-seeds 5 --dataset mnist --initial-classes 1 --classes-per-stage 1 --workers 12 --goal "..." --method "..." --code-changes "..."
-uv run python src/run_experiments.py --scan weights --num-seeds 5 --dataset fashion_mnist --initial-classes 1 --classes-per-stage 1 --workers 12 --goal "..." --method "..." --code-changes "..."
-uv run python src/plot_weight_scan.py results/<launch_id_mnist> results/<launch_id_fashion>
+uv run python src/lib/run_experiments.py --scan weights --num-seeds 5 --dataset mnist --initial-classes 1 --classes-per-stage 1 --workers 12 --goal "..." --method "..." --code-changes "..."
+uv run python src/lib/run_experiments.py --scan weights --num-seeds 5 --dataset fashion_mnist --initial-classes 1 --classes-per-stage 1 --workers 12 --goal "..." --method "..." --code-changes "..."
+uv run python src/plots/plot_weight_scan.py results/<launch_id_mnist> results/<launch_id_fashion>
 ```
 
 `plot_weight_scan.py` writes `results/plots/unroll/*.png`, `dieoff_{dataset}.png`,
@@ -123,14 +123,14 @@ per-epoch evaluation (`accuracy` with dims `(stage, digit)`) are refused.
 
 `--scan width` runs the FCNN controls (`T=1`, both schemes) and the CNN control with matched
 channels (`incremental_scan.matched_channels`) at each `--widths` value (four equal hidden layers);
-`src/pilot_width.py results/<launch_id>` applies the interference rule and prints the chosen width.
+`src/plots/pilot_width.py results/<launch_id>` applies the interference rule and prints the chosen width.
 `--scan incremental --width W [--leaky-decays 0.9 0.5 0.99]` runs, at one width, the CNN control,
 both FCNN controls, the unrolled `ai2_gate` (`T=5`, weight 1) and the leaky layers
 (`autapse.LeakyLayer`, one per decay and scheme).
 `--dataset mixed` is the 20-class MNIST plus FashionMNIST protocol (random class order per seed).
 Coarse runs add `--epochs-per-stage 1` and, for `mixed`, `--train-fraction 0.25`;
 `--split-seeds` makes every seed its own job so all `--workers` stay busy.
-Figures: `uv run python src/plot_incremental.py results/<launch_id>... --out-dir results/plots/<topic> --tag coarse`.
+Figures: `uv run python src/plots/plot_incremental.py results/<launch_id>... --out-dir results/plots/<topic> --tag coarse`.
 Run launches from a clean checkout that no editing touches: the launcher re-checks the git tree before every job.
 
 ## Looking at runs

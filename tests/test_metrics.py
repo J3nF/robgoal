@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from metrics import backward_transfer_over_time
+from lib.metrics import backward_transfer_over_time
 
 
 def test_backward_transfer_over_time_on_a_hand_computed_matrix() -> None:

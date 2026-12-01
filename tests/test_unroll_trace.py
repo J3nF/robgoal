@@ -6,9 +6,9 @@ import pytest
 import torch
 from fakes import FakeDataset
 
-from autapse import Activation_Scheme, AI2_Variant, AutapticLayer
-from models import CNN, FCNN_AI2
-from unroll_trace import build_trace_arrays, get_layer_trace, get_model_trace
+from lib.autapse import Activation_Scheme, AI2_Variant, AutapticLayer
+from lib.models import CNN, FCNN_AI2
+from lib.unroll_trace import build_trace_arrays, get_layer_trace, get_model_trace
 
 VARIANTS: list[AI2_Variant] = ["ai2_diff", "ai2_gate"]
 SCHEMES: list[Activation_Scheme] = ["sigmoid", "relu_sigmoid"]

@@ -8,11 +8,11 @@ import torch
 from fakes import make_config
 from test_data import FakeMNIST
 
-import run_experiments
-from data import build_stage_digits, build_stages, get_stage_digits, restrict_to_new_classes
-from experiment_jobs import build_seed_variant, get_seed_stages
-from run_experiments import LaunchRequest
-from run_store import GitInfo, LaunchSpec, _format_lab_book_entry
+from lib import run_experiments
+from lib.data import build_stage_digits, build_stages, get_stage_digits, restrict_to_new_classes
+from lib.experiment_jobs import build_seed_variant, get_seed_stages
+from lib.run_experiments import LaunchRequest
+from lib.run_store import GitInfo, LaunchSpec, _format_lab_book_entry
 
 
 def _train_labels(stage, targets: torch.Tensor) -> set[int]:

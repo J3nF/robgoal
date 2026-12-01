@@ -36,12 +36,12 @@ Python is the uv environment (`UV_PROJECT_ENVIRONMENT=/workspace/.venv uv run --
 After a kill or a failed launch, a new launch is started (new launch id, new lab-book entry citing the old one); finished runs of the old launch stay but are not merged.
 
 ```sh
-UV_PROJECT_ENVIRONMENT=/workspace/.venv uv run --no-sync python src/run_experiments.py \
+UV_PROJECT_ENVIRONMENT=/workspace/.venv uv run --no-sync python src/lib/run_experiments.py \
   --scan incremental --width 12 --leaky-decays 0.5 0.9 0.99 --dataset <dataset> \
   --initial-classes 1 --classes-per-stage 1 --num-seeds 5 --epochs-per-stage 5 \
   --split-seeds --workers 12 --goal "Exhaustive run, Steps 2-6: ..." \
   --method "Exhaustive: 5 epochs per stage, all training examples, ..." --code-changes "..."
-uv run python src/plot_incremental.py results/<launch id> --out-dir results/plots/exhaustive --tag exhaustive
+uv run python src/plots/plot_incremental.py results/<launch id> --out-dir results/plots/exhaustive --tag exhaustive
 ```
 
 The full goal, method and code-changes strings are in `exhaustive.sh` and end up verbatim in the lab book.

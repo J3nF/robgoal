@@ -6,8 +6,8 @@ import torch
 from torch import nn
 from torch.utils.data import Dataset, Subset
 
-from data import Stage
-from train import run_incremental_training
+from lib.data import Stage
+from lib.train import run_incremental_training
 
 
 class _FakeDataset:

@@ -29,7 +29,7 @@ import h5py
 import numpy as np
 
 if TYPE_CHECKING:
-    from run_config import RunConfig
+    from lib.run_config import RunConfig
 
 __all__ = [
     "ArrayRef",
@@ -62,7 +62,7 @@ _MAX_LISTED_PATHS = 50
 REQUIRED_META_KEYS = ("run_id", "launch_id", "config", "git", "started_at", "metrics")
 LAB_BOOK_HEADER = """# Lab book
 
-Run log: one entry per launch of `src/run_experiments.py`, appended automatically by
+Run log: one entry per launch of `src/lib/run_experiments.py`, appended automatically by
 `run_store.begin_launch` (append-only; never edit past entries). Each entry is the launch's
 `launch_id`, its provenance, and the `--goal`, `--method` and `--code-changes` text given at
 launch. The research reasoning lives in `old-lab-book.md`.

@@ -5,10 +5,10 @@ from typing import cast
 
 import pytest
 
-from autapse import AutapticLayer
-from models import CNN, FCNN_AI2
-from size_scan import FCNN_HIDDEN_SIZES_SCAN, build_size_scan_configs
-from sweep import build_configs, build_model
+from lib.autapse import AutapticLayer
+from lib.models import CNN, FCNN_AI2
+from lib.size_scan import FCNN_HIDDEN_SIZES_SCAN, build_size_scan_configs
+from lib.sweep import build_configs, build_model
 
 
 def test_configs_have_unique_names() -> None:

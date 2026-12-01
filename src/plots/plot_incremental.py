@@ -24,10 +24,10 @@ from matplotlib.colors import Normalize
 from matplotlib.figure import Figure
 from matplotlib.ticker import MaxNLocator
 
-import plotting_utils as pu
-from data import MIXED_FASHION_OFFSET
-from metrics import backward_transfer_over_time
-from run_store import RunFile
+from lib.data import MIXED_FASHION_OFFSET
+from lib.metrics import backward_transfer_over_time
+from lib.run_store import RunFile
+from plot_utils import plotting_utils as pu
 
 __all__ = [
     "Cell",
@@ -41,7 +41,7 @@ __all__ = [
     "plot_newest_class_curves",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SAVE_DPI = 300
 MARKERS = ("o", "s", "^", "v", "D", "P", "X", "<", ">")
 _LAYER_KEY = re.compile(r"^inhibition/train_mean/(.+)$")

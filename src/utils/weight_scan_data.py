@@ -12,11 +12,11 @@ from pathlib import Path
 
 import numpy as np
 
-import plotting_utils
-from data import DatasetName
-from run_store import RunFile
-from sweep import SCHEMES, VARIANTS, WEIGHT_SCAN_WEIGHTS
-from weight_scan_stats import holm_adjust, welch_test
+from lib.data import DatasetName
+from lib.run_store import RunFile
+from lib.sweep import SCHEMES, VARIANTS, WEIGHT_SCAN_WEIGHTS
+from plot_utils import plotting_utils
+from utils.weight_scan_stats import holm_adjust, welch_test
 
 __all__ = [
     "DATASETS",

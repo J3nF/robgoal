@@ -8,8 +8,8 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from autapse import reset_inhibition_state
-from data import LabeledDataset
+from lib.autapse import reset_inhibition_state
+from lib.data import LabeledDataset
 
 TEST_BATCH_SIZE = 256  # fixed so a leaky layer sees the same test stream in every evaluation
 

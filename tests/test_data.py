@@ -4,7 +4,7 @@ import pytest
 import torch
 import torchvision
 
-from data import _DATASETS, STAGE_DIGITS, build_stage_digits, build_stages, get_mnist_data
+from lib.data import _DATASETS, STAGE_DIGITS, build_stage_digits, build_stages, get_mnist_data
 
 
 class FakeMNIST:

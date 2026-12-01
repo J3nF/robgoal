@@ -18,8 +18,8 @@ from typing import Protocol
 import torch
 from torch import nn
 
-import sweep
-from data import (
+from lib import sweep
+from lib.data import (
     NUM_CLASSES,
     DatasetName,
     Stage,
@@ -32,11 +32,11 @@ from data import (
     restrict_to_new_classes,
     subsample_stages,
 )
-from metrics import average_accuracy, backward_transfer, format_accuracy_matrix
-from recorded_training import TrainingHooks, TrainingRecord, build_arrays, train_and_record
-from run_config import MlflowSettings, RunConfig
-from run_store import Launch, RunExistsError, open_run, write_run
-from unroll_trace import build_trace_arrays
+from lib.metrics import average_accuracy, backward_transfer, format_accuracy_matrix
+from lib.recorded_training import TrainingHooks, TrainingRecord, build_arrays, train_and_record
+from lib.run_config import MlflowSettings, RunConfig
+from lib.run_store import Launch, RunExistsError, open_run, write_run
+from lib.unroll_trace import build_trace_arrays
 
 __all__ = [
     "Job",
@@ -51,7 +51,7 @@ __all__ = [
     "run_seed",
 ]
 
-DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
+DATA_ROOT = Path(__file__).resolve().parents[2] / "data"
 
 StageBuilder = Callable[[DatasetName, int, int], list[Stage]]
 
@@ -217,7 +217,7 @@ def _make_session(job: Job) -> TrackingSession:
     """The MLflow session for `job`, importing mlflow only here, only if wanted."""
     if job.mlflow is None:
         return NullSession()
-    from logged_training import MlflowSession  # deferred: --no-mlflow must not load mlflow
+    from lib.logged_training import MlflowSession  # deferred: --no-mlflow must not load mlflow
 
     return MlflowSession(job.mlflow, job.launch)
 

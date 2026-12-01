@@ -39,9 +39,9 @@ not produced by a red-team pass; the tag dates them and marks the distinct sourc
 
 **Evidence:** `red-team-main.md` #1 (derivation), `red-team-FCNN-debugging.md` #3 (dead
 *network*, not just a dead layer as `BUGS.md` #2 says), `red-team-serious-scan.md` #2.
-**Where:** `AutapticLayer._step`/`_get_inhibited_output` (`src/autapse.py:103-121`),
-`FCNN_AI2.forward` (`src/models.py:36-40`, no skip connection), base grid `src/sweep.py:71-88`,
-amplified ×5 by `src/size_scan.py`'s `_build_fcnn_ai2_grid_step` (one extra identical pair per
+**Where:** `AutapticLayer._step`/`_get_inhibited_output` (`src/lib/autapse.py:103-121`),
+`FCNN_AI2.forward` (`src/lib/models.py:36-40`, no skip connection), base grid `src/lib/sweep.py:71-88`,
+amplified ×5 by `src/lib/size_scan.py`'s `_build_fcnn_ai2_grid_step` (one extra identical pair per
 size-scan step). **Affects:** `main`; `serious-scan` (5× amplified); `FCNN-debugging`.
 
 At odd `T` the layer's output is bit-identical to the `T=1` control; at even `T` the whole
@@ -60,18 +60,18 @@ to `size_scan.py`. **Effort:** small (a guard clause + deleting redundant config
 `docs/implementation_doc.md:397-399` was edited to state that `y_self` is detached from the
 live computation graph (self-inhibition evolves only implicitly, via upstream weight updates,
 not via direct gradient flow) — a project-intent decision, not a report of a bug. **Where:**
-`AutapticLayer.forward` (`src/autapse.py:69-77`) and `tests/test_autapse.py:26-37`'s
+`AutapticLayer.forward` (`src/lib/autapse.py:69-77`) and `tests/test_autapse.py:26-37`'s
 `test_gradients_flow_through_unroll` both still implement and assert full, non-detached
 gradient flow through the `T>1` unroll — the doc edit was not matched by a code or test change.
 **Recommended fix:** decide which is correct, then make all three agree: either detach
 `y_self` inside the `forward()` loop (not just the already-detached `last_y_self` logging
-copy, `src/autapse.py:76`) and rewrite `test_gradients_flow_through_unroll` to assert the
+copy, `src/lib/autapse.py:76`) and rewrite `test_gradients_flow_through_unroll` to assert the
 opposite, or revert the doc edit. **Effort:** small once decided (one `.detach()` call + one
 test rewrite, or a one-line doc revert).
 
 ### 2. The data protocol structurally suppresses the forgetting signal it's meant to measure
 
-**Evidence:** `red-team-main.md` #2. **Where:** `src/data.py` (`STAGE_DIGITS`/`build_stages`,
+**Evidence:** `red-team-main.md` #2. **Where:** `src/lib/data.py` (`STAGE_DIGITS`/`build_stages`,
 cumulative union, never a replacement). **Affects:** all 3 code branches (protocol unchanged
 throughout).
 
@@ -109,7 +109,7 @@ logging). **Cross-ref:** P2 (same landmine, in the future optimizer-as-config pl
 
 ### 5. Temporal-persistence framing doesn't match the implementation
 
-**Evidence:** `red-team-main.md` #4. **Where:** `src/autapse.py:71` (`y_self` reset to zero
+**Evidence:** `red-team-main.md` #4. **Where:** `src/lib/autapse.py:71` (`y_self` reset to zero
 every `forward()` call) vs. `Mini_project_meta_continual_learning.md`'s "self-recurrent,
 self-inhibiting connections" and the wishlist's "leaky integral of activity." The lab book
 discloses the tradeoff ("Option A" over "Option B: Implement memory"), so this isn't a hidden
@@ -126,7 +126,7 @@ why learning should spread detection across neurons: a neuron's self-inhibition 
 Read as persistence across training exposures (not just within one example's `T`-step unroll),
 that needs a neuron's inhibition to carry information about its activity on *earlier, different*
 examples — Option B ("implement memory") in `old-lab-book.md:51`. The shipped mechanism (Option
-A) resets `y_self` to zero at the start of every `forward()` call (`src/autapse.py:71`), so no
+A) resets `y_self` to zero at the start of every `forward()` call (`src/lib/autapse.py:71`), so no
 such cross-example history exists. If "multiple steps" was meant this way, the project's own
 justification for the mechanism currently has no implementation backing it, independent of
 finding #21's gradient-flow question.
@@ -151,8 +151,8 @@ the same run name; MLflow is a viewer here, so that is by design, but the viewer
 duplicates (tag `launch_id`/`run_id` tell them apart).
 
 **Evidence:** `red-team-main.md` #8; `BUGS.md` #7. **Where (original):** `_write_results`
-(`src/run_experiments.py`: line 81 on `main`, 195 on `serious-scan`, 210 on `FCNN-debugging`)
-unconditionally overwrote `results/{name}.json`; `mlflow.start_run` (`src/logged_training.py:53,253`)
+(`src/lib/run_experiments.py`: line 81 on `main`, 195 on `serious-scan`, 210 on `FCNN-debugging`)
+unconditionally overwrote `results/{name}.json`; `mlflow.start_run` (`src/lib/logged_training.py:53,253`)
 adds a new MLflow run under the same name on each rerun, with no warning. **Affects:** all 3 code
 branches. **Original recommended fix:** warn (or refuse) on an existing results file; same for
 MLflow. **Effort:** small.
@@ -181,7 +181,7 @@ justification for the mechanism `[discussion-2026-10-18]`
 
 **Evidence:** conversation with the researcher, 2026-10-18 — not in any of the four red-team
 reports. **Where:** the live (non-detached) `y_self` inside `AutapticLayer.forward`'s `T>1`
-unroll (`src/autapse.py:69-77`), locked in by `tests/test_autapse.py:26-37`
+unroll (`src/lib/autapse.py:69-77`), locked in by `tests/test_autapse.py:26-37`
 (`test_gradients_flow_through_unroll`) and, until finding #1's addendum edited it, by
 `docs/implementation_doc.md:397`.
 
@@ -202,7 +202,7 @@ makes.
 **Recommended fix:** either record an independent justification for differentiating through the
 recursion (none is currently written down), or treat this as confirming that detaching `y_self`
 inside the live unroll (not just the already-detached `last_y_self` logging copy,
-`src/autapse.py:76`) is the version that matches the stated intent, and update
+`src/lib/autapse.py:76`) is the version that matches the stated intent, and update
 `test_gradients_flow_through_unroll` to assert the opposite. Cross-ref finding #1's addendum
 (already points this direction) and finding #5 (persistence framing; its own addendum above is
 the sharper version of this same gap). **Effort:** small once decided — one `.detach()` call
@@ -235,7 +235,7 @@ step:** a short real run of that specific config at `lr=0.1`, checking for the f
 
 ### 11. Notebook SSL-monkeypatch duplicate, drifted, fails `ty check`
 
-**Evidence:** `red-team-main.md` #5. `notebooks/mnist-download.ipynb` copies `src/data.py`'s
+**Evidence:** `red-team-main.md` #5. `notebooks/mnist-download.ipynb` copies `src/lib/data.py`'s
 SSL workaround with a narrower lambda signature (`lambda:` vs. `lambda *a, **kw:`), no
 `# ty: ignore`, and a cwd-dependent `root="../data"` (the pattern `REPO_ROOT` anchoring
 elsewhere exists to avoid). Causes 1 of the `ty check` failures on every branch. **Fix:**
@@ -256,7 +256,7 @@ input at even `T` (or, once #1 is fixed, that it raises/warns). **Effort:** smal
 
 **Evidence:** `red-team-main.md` #10; `BUGS.md` #9. Distinct from #11, which is the notebook's
 *drifted duplicate* of this same patch. **Where:** `get_mnist_data`
-(`src/data.py:56` on `main`, `:94` on `serious-scan`/`FCNN-debugging`) reassigns
+(`src/lib/data.py:56` on `main`, `:94` on `serious-scan`/`FCNN-debugging`) reassigns
 `ssl._create_default_https_context` for the rest of the process lifetime. **Fix:** scope it
 (a context manager that restores the previous value afterward) instead of a permanent global
 reassignment. **Effort:** small.
@@ -337,7 +337,7 @@ in `red-team-python-modularisation.md`, under the same numbers (P1 = #1, … P6 
 ### P1. Option C would break `REPO_ROOT` anchoring
 
 Moving `src/*.py` to `src/robgoal/` makes `REPO_ROOT = Path(__file__).resolve().parent.parent`
-(now `src/run_experiments.py`, `src/experiment_jobs.py` and `src/plot_size_scan.py`; originally `run_experiments.py:20`, `logged_training.py:20`) resolve to `src/`, not the repo
+(now `src/lib/run_experiments.py`, `src/lib/experiment_jobs.py` and `src/plots/plot_size_scan.py`; originally `run_experiments.py:20`, `logged_training.py:20`) resolve to `src/`, not the repo
 root — silently relocating `results/`, `mlflow.db`/`mlartifacts/`, and the MNIST download dir.
 **Action when executing C:** update both to `.parent.parent.parent` in the same commit as the
 move.

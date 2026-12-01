@@ -12,9 +12,9 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from autapse import AutapticLayer
-from data import LabeledDataset
-from run_store import RunArray
+from lib.autapse import AutapticLayer
+from lib.data import LabeledDataset
+from lib.run_store import RunArray
 
 __all__ = ["LayerTrace", "build_trace_arrays", "get_layer_trace", "get_model_trace"]
 

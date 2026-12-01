@@ -14,9 +14,9 @@ last segment beyond them), rounds it, and sets `c1 = max(1, round(c2 / 2))`.
 
 import math
 
-from run_config import RunConfig
-from size_scan import CNN_CHANNELS_SCAN, FCNN_HIDDEN_SIZES_SCAN
-from sweep import BASE_EPOCHS_PER_STAGE, SCHEMES, WEIGHT_SCAN_T, weight_label
+from lib.run_config import RunConfig
+from lib.size_scan import CNN_CHANNELS_SCAN, FCNN_HIDDEN_SIZES_SCAN
+from lib.sweep import BASE_EPOCHS_PER_STAGE, SCHEMES, WEIGHT_SCAN_T, weight_label
 
 __all__ = [
     "DEFAULT_LEAKY_DECAYS",

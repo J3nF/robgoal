@@ -15,12 +15,12 @@ from typing import Any
 import mlflow
 from torch import nn
 
-from data import Stage
-from dynamics_insights import get_y_self_absmeans
-from metrics import average_accuracy, backward_transfer, format_accuracy_matrix
-from recorded_training import TrainingHooks, TrainingRecord
-from run_config import MlflowSettings, RunConfig
-from run_store import Launch
+from lib.data import Stage
+from lib.dynamics_insights import get_y_self_absmeans
+from lib.metrics import average_accuracy, backward_transfer, format_accuracy_matrix
+from lib.recorded_training import TrainingHooks, TrainingRecord
+from lib.run_config import MlflowSettings, RunConfig
+from lib.run_store import Launch
 
 __all__ = ["MlflowSession", "configure", "with_busy_timeout"]
 

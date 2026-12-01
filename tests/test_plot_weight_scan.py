@@ -8,11 +8,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-import plot_weight_scan
-import weight_scan_data
-from run_store import RunArray, write_run_file
-from sweep import build_weight_scan_configs
-from weight_scan_data import WEIGHTS, load_weight_scan
+from lib.run_store import RunArray, write_run_file
+from lib.sweep import build_weight_scan_configs
+from plots import plot_weight_scan
+from utils import weight_scan_data
+from utils.weight_scan_data import WEIGHTS, load_weight_scan
 
 STEPS = 5
 LAYERS = 4

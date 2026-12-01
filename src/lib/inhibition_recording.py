@@ -14,10 +14,10 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from autapse import AutapticLayer, LeakyLayer, reset_inhibition_state
-from data import LabeledDataset
-from metrics import TEST_BATCH_SIZE
-from run_store import RunArray
+from lib.autapse import AutapticLayer, LeakyLayer, reset_inhibition_state
+from lib.data import LabeledDataset
+from lib.metrics import TEST_BATCH_SIZE
+from lib.run_store import RunArray
 
 __all__ = [
     "InhibitionRecord",

@@ -32,11 +32,11 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torch.utils.hooks import RemovableHandle
 
-from autapse import AutapticLayer, LeakyLayer, reset_inhibition_state
-from data import LabeledDataset
-from metrics import TEST_BATCH_SIZE
-from models import CNN
-from run_store import RunArray
+from lib.autapse import AutapticLayer, LeakyLayer, reset_inhibition_state
+from lib.data import LabeledDataset
+from lib.metrics import TEST_BATCH_SIZE
+from lib.models import CNN
+from lib.run_store import RunArray
 
 __all__ = [
     "ActivityRecord",

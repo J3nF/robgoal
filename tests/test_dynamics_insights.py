@@ -2,8 +2,8 @@
 
 import torch
 
-from dynamics_insights import get_y_self_absmeans, get_y_self_per_neuron
-from models import CNN, FCNN_AI2
+from lib.dynamics_insights import get_y_self_absmeans, get_y_self_per_neuron
+from lib.models import CNN, FCNN_AI2
 
 
 def test_no_forward_pass_yet_returns_empty() -> None:

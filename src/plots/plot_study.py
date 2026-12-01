@@ -27,11 +27,11 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from scipy import stats
 
-import plotting_utils as pu
-from activity_recording import pool_moments
-from incremental_scan import matched_channels
-from leakage_search import GRID, best_neighbour_pair, keep_half
-from run_store import RunFile
+from lib.activity_recording import pool_moments
+from lib.incremental_scan import matched_channels
+from lib.run_store import RunFile
+from plot_utils import plotting_utils as pu
+from utils.leakage_search import GRID, best_neighbour_pair, keep_half
 
 __all__ = [
     "NETWORKS",

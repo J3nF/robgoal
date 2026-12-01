@@ -18,11 +18,9 @@ from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor, 
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import incremental_scan
-import size_scan
-import sweep
-from data import NUM_CLASSES, DatasetName, TrainingProtocol
-from experiment_jobs import (
+from lib import incremental_scan, size_scan, sweep
+from lib.data import NUM_CLASSES, DatasetName, TrainingProtocol
+from lib.experiment_jobs import (
     Job,
     JobOutcome,
     LaunchError,
@@ -32,8 +30,8 @@ from experiment_jobs import (
     init_worker,
     run_job,
 )
-from run_config import MlflowSettings, RunConfig
-from run_store import (
+from lib.run_config import MlflowSettings, RunConfig
+from lib.run_store import (
     DirtyTreeError,
     Launch,
     LaunchExistsError,
@@ -52,7 +50,7 @@ __all__ = [
     "run_size_scan",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parents[2]
 # Set number of seed replicates per config for variance estimates to default 1.
 NUM_SEEDS = 1
 RESULTS_DIR = REPO_ROOT / "results"
@@ -326,7 +324,7 @@ def _prepare_mlflow(request: LaunchRequest, env: LaunchEnv) -> MlflowSettings | 
     """
     if not request.use_mlflow:
         return None
-    import logged_training  # deferred: --no-mlflow must not import mlflow
+    from lib import logged_training  # deferred: --no-mlflow must not import mlflow
 
     logged_training.configure(env.mlflow_settings)
     if request.workers > 1:
