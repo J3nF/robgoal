@@ -13,7 +13,13 @@ from lib.autapse import AutapticLayer, LeakyLayer
 from lib.models import FCNN_AI2
 from lib.run_store import RunArray
 from plot_utils import plotting_utils as pu
-from plot_utils.network_plot import get_relative_activity, get_squared_cv, plot_network
+from plot_utils.network_plot import (
+    get_input_scale,
+    get_relative_activity,
+    get_squared_cv,
+    get_weight_scale,
+    plot_network,
+)
 from plots.plot_network import get_network_arrays
 
 
@@ -228,3 +234,50 @@ def test_works_for_a_leaky_ai2_network_and_the_fcnn_control() -> None:
 
         assert len(_discs(ax)) == 9
         plt.close("all")
+
+
+def test_edge_line_width_is_proportional_to_the_weight_across_layers() -> None:
+    first = np.array([[2.0, 0.0], [0.0, 1.0]])  # layer 1 to 2: largest |w| is 2
+    second = np.array([[0.5, 0.0], [0.0, -0.25]])  # layer 2 to output
+    first_in = np.ones((2, 2))  # input to layer 1, drawn as individual nodes
+    means, variances = [None, np.ones(2), np.ones(2), None], [None, np.ones(2), np.ones(2), None]
+
+    ax = plot_network([first_in, first, second], means, variances, input_nodes=4)
+
+    widths = sorted(
+        {round(float(ln.get_linewidth()), 6) for ln in ax.lines if ln.get_linewidth() > 0}
+    )
+    # |w| = 2 is the network-wide maximum, so 2 -> 1.2 pt, 1 -> 0.6, 0.5 -> 0.3, 0.25 -> 0.15
+    assert widths == [0.15, 0.3, 0.6, 1.2]
+
+
+def test_a_shared_weight_scale_makes_widths_comparable_across_networks() -> None:
+    small = [np.ones((2, 2)), np.full((2, 2), 0.5)]
+    big = [np.ones((2, 2)), np.full((2, 2), 2.0)]
+    activity = [None, np.ones(2), np.ones(2)]
+
+    def widths(weights, scale):
+        ax = plot_network(weights, activity, activity, weight_scale=scale)
+        return sorted({round(float(ln.get_linewidth()), 6) for ln in ax.lines})
+
+    assert widths(small, 2.0) == [0.3, 0.6]  # |w| 0.5 and 1 against the shared maximum 2
+    assert widths(big, 2.0) == [0.6, 1.2]
+    assert get_weight_scale(big) == 2.0
+
+
+def test_a_shared_input_scale_makes_input_edge_widths_comparable_across_networks() -> None:
+    def edge_widths(scale_factor: float, input_scale: float | None) -> list[float]:
+        weights = [np.full((2, 20), scale_factor), np.ones((2, 2))]
+        activity = [None, np.ones(2), np.ones(2)]
+        ax = plot_network(weights, activity, activity, input_scale=input_scale)
+        return sorted({round(float(ln.get_linewidth()), 6) for ln in ax.lines})
+
+    own = edge_widths(0.1, None)  # the thickest input edge is always the maximum width
+    shared = edge_widths(0.1, get_input_scale(np.full((2, 20), 1.0)))
+
+    assert max(own) == 1.2
+    assert shared == [
+        0.12,
+        1.2,
+    ]  # 0.1 / 1.0 of the maximum input width; the 1.0 edge is the maximum
+    assert get_input_scale(np.array([[3.0, 4.0], [0.0, 1.0]])) == 5.0

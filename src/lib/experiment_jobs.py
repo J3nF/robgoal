@@ -39,6 +39,7 @@ from lib.recorded_training import TrainingHooks, TrainingRecord, build_arrays, t
 from lib.run_config import MlflowSettings, RunConfig
 from lib.run_store import Launch, RunExistsError, open_run, write_run
 from lib.unroll_trace import build_trace_arrays
+from lib.weight_recording import build_weight_arrays
 
 __all__ = [
     "Job",
@@ -274,6 +275,7 @@ def run_seed(
         {
             **build_arrays(record, seed_config.num_classes),
             **build_trace_arrays(model, stages[-1].test_data, device, seed_config.num_classes),
+            **build_weight_arrays(model),
         },
         config_name=job.config.name,
         metrics=metrics,

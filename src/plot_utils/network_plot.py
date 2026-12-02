@@ -23,9 +23,19 @@ from matplotlib.cm import ScalarMappable
 from matplotlib.colors import Normalize
 from matplotlib.patches import Circle, FancyBboxPatch
 
-__all__ = ["get_relative_activity", "get_squared_cv", "plot_network"]
+__all__ = [
+    "INPUT_NODES",
+    "get_input_scale",
+    "get_relative_activity",
+    "get_squared_cv",
+    "get_weight_scale",
+    "plot_network",
+]
 
 CMAP = "viridis"
+INPUT_NODES = 16  # widest input still drawn as individual nodes
+LABEL_FONTSIZE = 7  # points, readable in a single printed column
+MAX_EDGE_WIDTH = 1.2  # line width in points of the network's largest |weight|
 MIN_RADIUS_SHARE = 0.25  # of the reference radius: the smallest outline, so silent neurons show
 
 
@@ -78,7 +88,9 @@ def plot_network(
     ax: Axes | None = None,
     *,
     cv_limits: tuple[float, float] | None = None,
-    input_nodes: int = 16,
+    weight_scale: float | None = None,
+    input_scale: float | None = None,
+    input_nodes: int = INPUT_NODES,
     max_edges: int = 60,
 ) -> Axes:
     """Draws the network `weights` describe, with activity encoded in each neuron's disc.
@@ -101,12 +113,21 @@ def plot_network(
     neuron gets one edge from it, drawn with a width proportional to the L2 norm of that neuron's
     incoming weights.
     Edges between neuron layers: only the `max_edges` strongest weights of a layer are drawn.
-    Width and opacity grow with |w| relative to the layer's largest |w|, positive weights are
-    solid, and negative weights are dashed.
+    The line width is proportional to |w|, with `weight_scale` (by default the largest |w| of the
+    whole network) drawn at `MAX_EDGE_WIDTH`, so the widths compare across the layers of one
+    network, and across networks when they share a `weight_scale`.
+    The edges from an input block show the L2 norm of a neuron's incoming weights, not one weight,
+    scaled by `input_scale`.
+    Opacity grows with |w| too, positive weights are solid, and negative weights are dashed.
 
     Args:
         cv_limits: Colour limits; the default is the minimum and maximum over the drawn neurons
             (pass shared limits to compare several networks).
+        weight_scale: The |w| drawn at `MAX_EDGE_WIDTH`; the default is the network's largest
+            |w| (pass one shared value to compare the edge widths of several networks).
+        input_scale: The row norm drawn at `MAX_EDGE_WIDTH` for the edges leaving an input block;
+            the default is the network's largest row norm (pass one shared value to compare
+            several networks).
         input_nodes: Largest input width still drawn as individual nodes.
         max_edges: Edges drawn per layer of weights.
 
@@ -128,8 +149,10 @@ def plot_network(
     radius = spacing / 4
     norm = _get_norm(cv, cv_limits)
 
+    block = sizes[0] > input_nodes
+    scale = weight_scale if weight_scale is not None else get_weight_scale(weights, block)
     for index, matrix in enumerate(weights):
-        _draw_edges(ax, matrix, index, ys, sizes[0] > input_nodes, max_edges)
+        _draw_edges(ax, matrix, index, ys, block, max_edges, (scale, input_scale))
     for index, layer_ys in enumerate(ys):
         is_block = index == 0 and sizes[0] > input_nodes
         if is_block:
@@ -169,18 +192,41 @@ def _get_norm(cv: Sequence[np.ndarray | None], limits: tuple[float, float] | Non
     return Normalize(low, high if high > low else low + 1.0)
 
 
+def get_weight_scale(weights: Sequence[np.ndarray], block: bool = False) -> float:
+    """The largest |w| among the weights drawn one by one, so one scale serves every layer.
+
+    The input block's edges show a row norm, a different quantity, and scale on their own.
+    `block` says whether the input is drawn as such a block, which is the case for an input
+    wider than `plot_network`'s `input_nodes`.
+    """
+    drawn = weights[1:] if block else weights
+    largest = max((float(np.abs(np.asarray(m)).max()) for m in drawn), default=0.0)
+    return largest or 1.0
+
+
+def get_input_scale(matrix: np.ndarray) -> float:
+    """The largest L2 norm of a neuron's incoming weights, the scale of an input block's edges."""
+    return float(np.linalg.norm(np.asarray(matrix, dtype=float), axis=1).max()) or 1.0
+
+
 def _draw_edges(
-    ax: Axes, matrix: np.ndarray, index: int, ys: Sequence[np.ndarray], block: bool, max_edges: int
+    ax: Axes,
+    matrix: np.ndarray,
+    index: int,
+    ys: Sequence[np.ndarray],
+    block: bool,
+    max_edges: int,
+    scales: tuple[float, float | None],
 ) -> None:
+    scale, input_scale = scales
     matrix = np.asarray(matrix, dtype=float)
     if index == 0 and block:
         strength = np.linalg.norm(matrix, axis=1)
-        scale = float(strength.max()) or 1.0
+        norm_scale = input_scale if input_scale is not None else get_input_scale(matrix)
         for j, value in enumerate(strength):
-            _draw_line(ax, (0.12, 0.0), (1.0, ys[1][j]), value / scale, solid=True)
+            _draw_line(ax, (0.12, 0.0), (1.0, ys[1][j]), value / norm_scale, solid=True)
         return
     flat = np.abs(matrix).ravel()
-    scale = float(flat.max()) or 1.0
     for flat_index in np.argsort(-flat, kind="stable")[:max_edges]:
         j, i = divmod(int(flat_index), matrix.shape[1])
         _draw_line(
@@ -200,7 +246,7 @@ def _draw_line(
         [start[1], end[1]],
         color="black",
         alpha=0.1 + 0.6 * share,
-        linewidth=0.2 + 0.8 * share,
+        linewidth=MAX_EDGE_WIDTH * share,
         linestyle="-" if solid else (0, (2, 2)),
         zorder=1,
     )
@@ -219,7 +265,9 @@ def _draw_input_block(ax: Axes, size: int) -> None:
             zorder=2,
         )
     )
-    ax.text(0.0, 0.0, f"{size} inputs", rotation=90, ha="center", va="center", fontsize=4)
+    ax.text(
+        0.0, 0.0, f"{size} inputs", rotation=90, ha="center", va="center", fontsize=LABEL_FONTSIZE
+    )
 
 
 def _draw_nodes(
@@ -250,4 +298,4 @@ def _circle(x: float, y: float, radius: float, face: object, edge: str) -> Circl
 def _label_layers(ax: Axes, count: int) -> None:
     names = ["input", *[f"hidden {k}" for k in range(1, count - 1)], "output"]
     for index, name in enumerate(names):
-        ax.text(index, -1.0 - 0.3, name, ha="center", va="top", fontsize=4)
+        ax.text(index, -1.0 - 0.3, name, ha="center", va="top", fontsize=LABEL_FONTSIZE)
