@@ -870,3 +870,1533 @@ Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.990000, tuned at W=12 only
 ### Code changes
 
 Single-class protocol (--protocol single_class), per-neuron activity-rate recording (activity/* arrays) for all four model types, --models/--schemes/--seeds on the incremental scan, and the leakage-search driver scripts/run_all_launches.py.
+
+## 2026-12-02-16-12_619c9ca
+
+- **Started:** 2026-12-02T16:12:36+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-16-12_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 4 --workers 16 --goal 'Robustness check, W=4: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 4, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=4: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 4, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-16-43_619c9ca
+
+- **Started:** 2026-12-02T16:43:04+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-16-43_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 5 --workers 16 --goal 'Robustness check, W=5: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 5, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=5: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 5, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-17-13_619c9ca
+
+- **Started:** 2026-12-02T17:13:39+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-17-13_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 6 --workers 16 --goal 'Robustness check, W=6: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 6, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=6: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 6, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-17-44_619c9ca
+
+- **Started:** 2026-12-02T17:44:16+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-17-44_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 7 --workers 16 --goal 'Robustness check, W=7: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 7, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=7: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 7, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-18-15_619c9ca
+
+- **Started:** 2026-12-02T18:15:07+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-18-15_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 8 --workers 16 --goal 'Robustness check, W=8: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 8, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=8: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 8, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-18-45_619c9ca
+
+- **Started:** 2026-12-02T18:45:54+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-18-45_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 9 --workers 16 --goal 'Robustness check, W=9: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 9, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=9: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 9, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-19-17_619c9ca
+
+- **Started:** 2026-12-02T19:17:50+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-19-17_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 10 --workers 16 --goal 'Robustness check, W=10: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 10, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=10: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 10, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-19-49_619c9ca
+
+- **Started:** 2026-12-02T19:49:08+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-19-49_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 11 --workers 16 --goal 'Robustness check, W=11: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 11, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=11: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 11, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-20-20_619c9ca
+
+- **Started:** 2026-12-02T20:20:15+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 30
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594, 719805998, 1334274723, 50279581, 569787716, 1016442144] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** full_pass
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-20-20_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --models fcnn unrolled leaky --schemes relu_sigmoid --leaky-decays 0.99 --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --epochs-per-stage 5 --examples-per-epoch full_pass --split-seeds --num-seeds 10 --seeds 972702667 713491465 1550456259 1028926849 1495001594 719805998 1334274723 50279581 569787716 1016442144 --width 12 --workers 16 --goal 'Robustness check, W=12: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.' --method 'Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 12, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.' --code-changes 'Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.'
+```
+
+### Goal
+
+Robustness check, W=12: final accuracy and per-neuron activity of the unrolled ai2, leaky ai2 and FCNN control over 10 seeds.
+
+### Method
+
+Unrolled ai2_gate (T=5, weight 1), leaky ai2 (decay 0.99) and FCNN control, relu_sigmoid, four hidden layers of width 12, mixed 20-class dataset, 1 initial class and 1 class per stage, cumulative protocol with full-pass epochs (growing training sets), 5 epochs per stage, 10 seeds.
+
+### Code changes
+
+Final model parameters are stored in every run file (params/*), and the network plot draws edge widths proportional to |weight|. Seeds: 5 are reused from the 2026-11-24 launches [972702667, 713491465, 1550456259, 1028926849, 1495001594] and 5 are new [719805998, 1334274723, 50279581, 569787716, 1016442144], 10 in total.
+
+## 2026-12-02-20-51_619c9ca
+
+- **Started:** 2026-12-02T20:51:39+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-20-51_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 7 --models leaky --leaky-decays 0.5 0.81197 0.92929 0.97341 0.99 --goal 'Leakage search at W=7, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=7, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=7, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=7, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-04_619c9ca
+
+- **Started:** 2026-12-02T21:04:03+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-04_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 7 --models leaky --leaky-decays 0.9566389702613048 --goal 'Leakage search at W=7, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.956639, of [0.92929, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.956639, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=7, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.956639, of [0.92929, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.956639, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-08_619c9ca
+
+- **Started:** 2026-12-02T21:08:37+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-08_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 7 --models leaky --leaky-decays 0.966044591288693 --goal 'Leakage search at W=7, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.966045, of [0.9566389702613048, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.966045, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=7, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.966045, of [0.9566389702613048, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.966045, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-13_619c9ca
+
+- **Started:** 2026-12-02T21:13:11+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-13_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 7 --models leaky --leaky-decays 0.9699521328937701 --goal 'Leakage search at W=7, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.969952, of [0.966044591288693, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.969952, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=7, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.969952, of [0.966044591288693, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.969952, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-17_619c9ca
+
+- **Started:** 2026-12-02T21:17:43+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-17_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 7 --models leaky --leaky-decays 0.9717338933286762 --goal 'Leakage search at W=7, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.971734, of [0.9699521328937701, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.971734, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=7, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.971734, of [0.9699521328937701, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.971734, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-22_619c9ca
+
+- **Started:** 2026-12-02T21:22:15+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-22_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 7 --models leaky --leaky-decays 0.972584752848269 --goal 'Leakage search at W=7, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.972585, of [0.9717338933286762, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.972585, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=7, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.972585, of [0.9717338933286762, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.972585, W=7, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-26_619c9ca
+
+- **Started:** 2026-12-02T21:26:49+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-26_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 8 --models leaky --leaky-decays 0.5 0.81197 0.92929 0.97341 0.99 --goal 'Leakage search at W=8, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=8, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=8, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=8, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-39_619c9ca
+
+- **Started:** 2026-12-02T21:39:08+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-39_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 8 --models leaky --leaky-decays 0.9566389702613048 --goal 'Leakage search at W=8, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.956639, of [0.92929, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.956639, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=8, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.956639, of [0.92929, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.956639, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-43_619c9ca
+
+- **Started:** 2026-12-02T21:43:40+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-43_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 8 --models leaky --leaky-decays 0.966044591288693 --goal 'Leakage search at W=8, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.966045, of [0.9566389702613048, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.966045, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=8, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.966045, of [0.9566389702613048, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.966045, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-48_619c9ca
+
+- **Started:** 2026-12-02T21:48:12+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-48_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 8 --models leaky --leaky-decays 0.9699521328937701 --goal 'Leakage search at W=8, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.969952, of [0.966044591288693, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.969952, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=8, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.969952, of [0.966044591288693, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.969952, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-52_619c9ca
+
+- **Started:** 2026-12-02T21:52:45+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-52_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 8 --models leaky --leaky-decays 0.9717338933286762 --goal 'Leakage search at W=8, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.971734, of [0.9699521328937701, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.971734, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=8, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.971734, of [0.9699521328937701, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.971734, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-21-57_619c9ca
+
+- **Started:** 2026-12-02T21:57:18+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-21-57_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 8 --models leaky --leaky-decays 0.972584752848269 --goal 'Leakage search at W=8, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.972585, of [0.9717338933286762, 0.97341].' --method 'Leaky ai2, relu_sigmoid, decay 0.972585, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=8, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.972585, of [0.9717338933286762, 0.97341].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.972585, W=8, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-01_619c9ca
+
+- **Started:** 2026-12-02T22:01:51+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-01_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 9 --models leaky --leaky-decays 0.5 0.81197 0.92929 0.97341 0.99 --goal 'Leakage search at W=9, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=9, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=9, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=9, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-14_619c9ca
+
+- **Started:** 2026-12-02T22:14:14+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-14_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 9 --models leaky --leaky-decays 0.9836935595545809 --goal 'Leakage search at W=9, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.983694, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=9, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.983694, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-18_619c9ca
+
+- **Started:** 2026-12-02T22:18:52+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-18_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 9 --models leaky --leaky-decays 0.9791772179706051 --goal 'Leakage search at W=9, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.979177, of [0.97341, 0.9836935595545809].' --method 'Leaky ai2, relu_sigmoid, decay 0.979177, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=9, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.979177, of [0.97341, 0.9836935595545809].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.979177, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-23_619c9ca
+
+- **Started:** 2026-12-02T22:23:26+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-23_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 9 --models leaky --leaky-decays 0.9815732407876406 --goal 'Leakage search at W=9, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.981573, of [0.9791772179706051, 0.9836935595545809].' --method 'Leaky ai2, relu_sigmoid, decay 0.981573, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=9, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.981573, of [0.9791772179706051, 0.9836935595545809].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.981573, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-28_619c9ca
+
+- **Started:** 2026-12-02T22:28:02+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-28_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 9 --models leaky --leaky-decays 0.9826657895565326 --goal 'Leakage search at W=9, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.982666, of [0.9815732407876406, 0.9836935595545809].' --method 'Leaky ai2, relu_sigmoid, decay 0.982666, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=9, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.982666, of [0.9815732407876406, 0.9836935595545809].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.982666, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-32_619c9ca
+
+- **Started:** 2026-12-02T22:32:35+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-32_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 9 --models leaky --leaky-decays 0.9821278618520856 --goal 'Leakage search at W=9, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.982128, of [0.9815732407876406, 0.9826657895565326].' --method 'Leaky ai2, relu_sigmoid, decay 0.982128, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=9, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.982128, of [0.9815732407876406, 0.9826657895565326].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.982128, W=9, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-37_619c9ca
+
+- **Started:** 2026-12-02T22:37:09+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-37_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 10 --models leaky --leaky-decays 0.5 0.81197 0.92929 0.97341 0.99 --goal 'Leakage search at W=10, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=10, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=10, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=10, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-49_619c9ca
+
+- **Started:** 2026-12-02T22:49:34+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-49_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 10 --models leaky --leaky-decays 0.9836935595545809 --goal 'Leakage search at W=10, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.983694, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=10, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.983694, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-54_619c9ca
+
+- **Started:** 2026-12-02T22:54:08+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-54_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 10 --models leaky --leaky-decays 0.9872303326412083 --goal 'Leakage search at W=10, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.987230, of [0.9836935595545809, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.987230, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=10, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.987230, of [0.9836935595545809, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.987230, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-22-58_619c9ca
+
+- **Started:** 2026-12-02T22:58:41+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-22-58_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 10 --models leaky --leaky-decays 0.9886997047123575 --goal 'Leakage search at W=10, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.988700, of [0.9872303326412083, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.988700, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=10, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.988700, of [0.9872303326412083, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.988700, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-03_619c9ca
+
+- **Started:** 2026-12-02T23:03:19+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-03_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 10 --models leaky --leaky-decays 0.9893697152965489 --goal 'Leakage search at W=10, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.989370, of [0.9886997047123575, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.989370, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=10, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.989370, of [0.9886997047123575, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.989370, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-07_619c9ca
+
+- **Started:** 2026-12-02T23:07:51+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-07_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 10 --models leaky --leaky-decays 0.9890398286445555 --goal 'Leakage search at W=10, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.989040, of [0.9886997047123575, 0.9893697152965489].' --method 'Leaky ai2, relu_sigmoid, decay 0.989040, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=10, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.989040, of [0.9886997047123575, 0.9893697152965489].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.989040, W=10, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-12_619c9ca
+
+- **Started:** 2026-12-02T23:12:23+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-12_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 11 --models leaky --leaky-decays 0.5 0.81197 0.92929 0.97341 0.99 --goal 'Leakage search at W=11, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=11, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=11, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=11, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-24_619c9ca
+
+- **Started:** 2026-12-02T23:24:45+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-24_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 11 --models leaky --leaky-decays 0.9836935595545809 --goal 'Leakage search at W=11, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.983694, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=11, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.983694, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-29_619c9ca
+
+- **Started:** 2026-12-02T23:29:20+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-29_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 11 --models leaky --leaky-decays 0.9872303326412083 --goal 'Leakage search at W=11, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.987230, of [0.9836935595545809, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.987230, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=11, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.987230, of [0.9836935595545809, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.987230, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-33_619c9ca
+
+- **Started:** 2026-12-02T23:33:52+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-33_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 11 --models leaky --leaky-decays 0.9855698988120682 --goal 'Leakage search at W=11, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.985570, of [0.9836935595545809, 0.9872303326412083].' --method 'Leaky ai2, relu_sigmoid, decay 0.985570, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=11, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.985570, of [0.9836935595545809, 0.9872303326412083].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.985570, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-38_619c9ca
+
+- **Started:** 2026-12-02T23:38:24+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-38_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 11 --models leaky --leaky-decays 0.9846603916072678 --goal 'Leakage search at W=11, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.984660, of [0.9836935595545809, 0.9855698988120682].' --method 'Leaky ai2, relu_sigmoid, decay 0.984660, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=11, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.984660, of [0.9836935595545809, 0.9855698988120682].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.984660, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-43_619c9ca
+
+- **Started:** 2026-12-02T23:43:01+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-43_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 11 --models leaky --leaky-decays 0.9851220935178913 --goal 'Leakage search at W=11, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.985122, of [0.9846603916072678, 0.9855698988120682].' --method 'Leaky ai2, relu_sigmoid, decay 0.985122, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=11, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.985122, of [0.9846603916072678, 0.9855698988120682].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.985122, W=11, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-02-23-47_619c9ca
+
+- **Started:** 2026-12-02T23:47:35+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 25
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-02-23-47_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 12 --models leaky --leaky-decays 0.5 0.81197 0.92929 0.97341 0.99 --goal 'Leakage search at W=12, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.' --method 'Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=12, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=12, step 1: accuracy of the leaky-integrate ai2 network over a decay grid, to find the best-neighbour pair for bisection.
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay in [0.5, 0.81197, 0.92929, 0.97341, 0.99] (geometrically spaced in memory length, strictly inside (0, 1)), W=12, four equal hidden layers, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-03-00-00_619c9ca
+
+- **Started:** 2026-12-03T00:00:06+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-03-00-00_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 12 --models leaky --leaky-decays 0.9836935595545809 --goal 'Leakage search at W=12, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.983694, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=12, bisection step 1 of 5: accuracy at the midpoint in log memory length, decay 0.983694, of [0.97341, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.983694, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-03-00-04_619c9ca
+
+- **Started:** 2026-12-03T00:04:51+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-03-00-04_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 12 --models leaky --leaky-decays 0.9872303326412083 --goal 'Leakage search at W=12, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.987230, of [0.9836935595545809, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.987230, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=12, bisection step 2 of 5: accuracy at the midpoint in log memory length, decay 0.987230, of [0.9836935595545809, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.987230, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-03-00-09_619c9ca
+
+- **Started:** 2026-12-03T00:09:24+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-03-00-09_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 12 --models leaky --leaky-decays 0.9886997047123575 --goal 'Leakage search at W=12, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.988700, of [0.9872303326412083, 0.99].' --method 'Leaky ai2, relu_sigmoid, decay 0.988700, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=12, bisection step 3 of 5: accuracy at the midpoint in log memory length, decay 0.988700, of [0.9872303326412083, 0.99].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.988700, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-03-00-14_619c9ca
+
+- **Started:** 2026-12-03T00:14:01+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-03-00-14_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 12 --models leaky --leaky-decays 0.9879874643859293 --goal 'Leakage search at W=12, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.987987, of [0.9872303326412083, 0.9886997047123575].' --method 'Leaky ai2, relu_sigmoid, decay 0.987987, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=12, bisection step 4 of 5: accuracy at the midpoint in log memory length, decay 0.987987, of [0.9872303326412083, 0.9886997047123575].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.987987, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).
+
+## 2026-12-03-00-18_619c9ca
+
+- **Started:** 2026-12-03T00:18:38+00:00
+- **Branch:** robustness_check
+- **Commit:** 619c9ca119f8cb8c2427ffe46ab8fbfa5a742644
+- **Scan:** incremental
+- **Planned runs:** 5
+- **Dataset:** mixed
+- **Seeds:** explicit seeds [972702667, 713491465, 1550456259, 1028926849, 1495001594] per config
+- **Initial classes / classes per stage:** 1 / 1
+- **Protocol:** cumulative
+- **Examples per epoch:** 6000
+- **Workers:** 16
+- **MLflow:** on
+- **Results:** `results/2026-12-03-00-18_619c9ca/`
+
+Command:
+
+```sh
+python /workspace/src/lib/run_experiments.py --scan incremental --schemes relu_sigmoid --dataset mixed --initial-classes 1 --classes-per-stage 1 --protocol cumulative --num-seeds 5 --seeds 972702667 713491465 1550456259 1028926849 1495001594 --epochs-per-stage 5 --examples-per-epoch 6000 --split-seeds --workers 16 --width 12 --models leaky --leaky-decays 0.9876146827280315 --goal 'Leakage search at W=12, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.987615, of [0.9872303326412083, 0.9879874643859293].' --method 'Leaky ai2, relu_sigmoid, decay 0.987615, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.' --code-changes 'Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).'
+```
+
+### Goal
+
+Leakage search at W=12, bisection step 5 of 5: accuracy at the midpoint in log memory length, decay 0.987615, of [0.9872303326412083, 0.9879874643859293].
+
+### Method
+
+Leaky ai2, relu_sigmoid, decay 0.987615, W=12, mixed 20-class dataset, cumulative protocol, 5 epochs per stage, 6000 examples per epoch, 5 seeds.
+
+### Code changes
+
+Leakage search on the open interval (0, 1) with a grid geometrically spaced in memory length, midpoints in log memory length, fixed-length epochs (--examples-per-epoch 6000), and the driver src/runs/undated-leakage_open_interval-grid.py, run at one width per search; final model parameters are stored in every run file (params/*).

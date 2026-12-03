@@ -90,6 +90,7 @@ def plot_network(
     cv_limits: tuple[float, float] | None = None,
     weight_scale: float | None = None,
     input_scale: float | None = None,
+    cv_label: str = "squared CV of activity",
     input_nodes: int = INPUT_NODES,
     max_edges: int = 60,
 ) -> Axes:
@@ -123,6 +124,7 @@ def plot_network(
     Args:
         cv_limits: Colour limits; the default is the minimum and maximum over the drawn neurons
             (pass shared limits to compare several networks).
+        cv_label: Label of the colour bar, e.g. to say that the limits clip the colours.
         weight_scale: The |w| drawn at `MAX_EDGE_WIDTH`; the default is the network's largest
             |w| (pass one shared value to compare the edge widths of several networks).
         input_scale: The row norm drawn at `MAX_EDGE_WIDTH` for the edges leaving an input block;
@@ -166,7 +168,7 @@ def plot_network(
         ax.figure.colorbar(
             ScalarMappable(norm=norm, cmap=CMAP),
             ax=ax,
-            label="squared CV of activity",
+            label=cv_label,
             shrink=0.8,
         )
     return ax
@@ -296,6 +298,6 @@ def _circle(x: float, y: float, radius: float, face: object, edge: str) -> Circl
 
 
 def _label_layers(ax: Axes, count: int) -> None:
-    names = ["input", *[f"hidden {k}" for k in range(1, count - 1)], "output"]
+    names = ["input", *[f"hidden\n{k}" for k in range(1, count - 1)], "output"]
     for index, name in enumerate(names):
         ax.text(index, -1.0 - 0.3, name, ha="center", va="top", fontsize=LABEL_FONTSIZE)

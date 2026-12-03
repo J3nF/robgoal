@@ -14,6 +14,7 @@ Choices fixed here, because the task leaves them open (agent decisions, unconfir
   The seeds shown are drawn at random with `numpy.random.default_rng(DRAW_SEED)` before any result is looked at, and the same seeds are shown for all three networks.
   The width is chosen on the same runs it is shown for, so the advantage is optimistically biased, and a shown seed may have the FCNN ahead (the titles give each final accuracy).
   Edge widths share one weight scale over all drawn networks and show every weight of the hidden layers and the output layer.
+  The colour scale of the squared CV spans 0 to the 95th percentile over all drawn neurons, because a few near-dead neurons have values in the thousands that would turn every other neuron the same colour (the legibility exception of the plotting specification).
   Disc areas are relative to each network's own mean activity, so they do not compare across the stacked networks, while colours and edge widths do.
   The edges leaving the input block show the L2 norm of a neuron's incoming weights, on one shared row-norm scale (agent decision, unconfirmed).
 - The best decay of a width has the highest mean accuracy over the 5 seeds of the search.
@@ -74,6 +75,7 @@ WIDTHS = tuple(range(4, 13))
 NUM_SEEDS = 10
 MAIN_PROTOCOL = "cumulative"
 MAIN_DECAY = 0.99
+CV_CLIP_PERCENTILE = 95  # of the squared CV over all drawn neurons, see the module docstring
 SHOWN_SEEDS = 5
 DRAW_SEED = 0
 COLUMN_WIDTH = 3.4  # inches, one column of a double-column report
@@ -303,7 +305,7 @@ def plot_underperformers(width: int, runs: Sequence[RunFile], accuracy: Sequence
     fig, axes = plt.subplots(
         rows,
         columns,
-        figsize=(COLUMN_WIDTH, 1.5 * rows + 0.3),
+        figsize=(COLUMN_WIDTH, 1.8 * rows + 0.3),
         sharex=True,
         sharey=True,
         squeeze=False,
@@ -323,7 +325,9 @@ def plot_underperformers(width: int, runs: Sequence[RunFile], accuracy: Sequence
         per_stage = run.meta["config"]["epochs_per_stage"]
         for boundary in range(per_stage, matrix.shape[0], per_stage):
             ax.axvline(boundary - 0.5, color="white", linestyle=":", linewidth=0.5)
-        ax.set_title(f"seed {run.meta['config']['seed']}, final {final:.2f}", fontsize=FONT_SIZE)
+        ax.set_title(
+            f"seed {run.meta['config']['seed']}\nfinal accuracy {final:.2f}", fontsize=FONT_SIZE
+        )
     for ax in axes.ravel()[len(runs) :]:
         ax.axis("off")
     last = matrix.shape[0] - 1
@@ -453,6 +457,7 @@ def plot_network_figure(
             var,
             ax=ax,
             cv_limits=cv_limits,
+            cv_label=f"squared CV of activity\n(colour clipped at {cv_limits[1]:.1f})",
             weight_scale=scales[0],
             input_scale=scales[1],
             max_edges=max(w.size for w in weights[1:]),
@@ -526,7 +531,7 @@ def main(launches: list[Path], leakage: list[Path], out_dir: Path) -> None:
         for c in get_squared_cv(*get_network_inputs(run)[1:])
         if c is not None
     ]
-    limits = (min(float(c.min()) for c in cvs), max(float(c.max()) for c in cvs))
+    limits = (0.0, float(np.percentile(np.concatenate(cvs), CV_CLIP_PERCENTILE)))
     all_weights = [get_network_inputs(run)[0] for runs in by_seed.values() for run in runs.values()]
     scales = (
         max(get_weight_scale(w, block=w[0].shape[1] > INPUT_NODES) for w in all_weights),
