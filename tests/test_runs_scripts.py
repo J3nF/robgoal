@@ -45,7 +45,7 @@ def _launch_id(path: Path) -> str:
 
 
 def test_there_is_one_script_for_each_launch_entry_but_legacy_import_and_the_aborted_one() -> None:
-    entries = _entries()
+    entries = {k: v for k, v in _entries().items() if not k.startswith("2026-12")}
     covered = {_launch_id(path) for path in RECONSTRUCTIONS}
     driver_ids = {
         e for e in entries if e.startswith("2026-11-24") and e != "2026-11-24-18-18_e0da58e"
@@ -114,8 +114,20 @@ def test_new_driver_counts_its_launches_by_construction_and_stays_in_the_open_in
     assert "0.0, 0.25" not in NEW_DRIVER.read_text()  # no frozen copy of the old grid
 
 
-def test_new_driver_is_not_in_the_lab_book_yet() -> None:
-    assert not any("open_interval" in entry for entry in _entries())
+def test_december_launches_are_the_45_cumulative_launches_of_the_two_new_drivers() -> None:
+    entries = {k: v for k, v in _entries().items() if k.startswith("2026-12")}
+    main = [e for e in entries.values() if "Robustness check, W=" in e]
+    scans = [e for e in entries.values() if "Leakage search at W=" in e]
+
+    assert len(entries) == len(main) + len(scans) == 9 + 6 * 6
+    for entry in entries.values():
+        assert "**Protocol:** cumulative" in entry
+        assert "**MLflow:** on" in entry
+        assert "**Workers:** 16" in entry
+        assert "single_class" not in entry
+    assert all("**Examples per epoch:** full_pass" in e for e in main)
+    assert all("**Examples per epoch:** 6000" in e for e in scans)
+    assert all("5 are reused from the 2026-11-24 launches" in e for e in main)
 
 
 def test_new_driver_has_no_main_comparison_and_no_single_class_protocol() -> None:
